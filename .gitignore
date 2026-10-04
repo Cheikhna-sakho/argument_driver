@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets : seul .env.example est versionné
+.env
+.env.*
+!.env.example

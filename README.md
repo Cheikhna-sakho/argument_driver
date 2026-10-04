@@ -1,0 +1,32 @@
+# Moteur d'arguments
+
+Moteur d'analyse d'arguments conversationnel et socratique. L'utilisateur débat avec une IA agnostique :
+elle ne défend aucun camp et juge uniquement la solidité des prémisses et du raisonnement.
+Premier module : « Dieu existe-t-il ? ».
+
+## Structure
+
+```
+apps/api         API NestJS (port 3001)
+apps/web         Front Next.js, App Router (port 3000)
+packages/shared  Types TypeScript partagés (@app/shared)
+```
+
+## Prérequis
+
+- Node 22+
+- pnpm 10
+- Docker avec Compose v2
+
+## Lancer le projet
+
+```bash
+cp .env.example .env   # puis ajuster si besoin
+pnpm install
+pnpm dev               # Postgres (Docker) + shared (watch) + API + front
+```
+
+- Front : http://localhost:3000
+- API : http://localhost:3001/health
+
+Arrêter la base : `pnpm db:down`.
