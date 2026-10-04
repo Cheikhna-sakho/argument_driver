@@ -1,0 +1,27 @@
+{
+  "id": "existence-de-dieu",
+  "title": "Dieu existe-t-il ?",
+  "version": 1,
+  "steps": [
+    {
+      "id": "s1",
+      "example": true,
+      "premise": "[EXEMPLE] Quelque chose existe.",
+      "objections": [
+        { "id": "s1-o1", "side": "neutral", "text": "[EXEMPLE] Objection à rédiger." },
+        { "id": "s1-o2", "side": "atheist", "text": "[EXEMPLE] Objection à rédiger." },
+        { "id": "s1-o3", "side": "theist", "text": "[EXEMPLE] Objection à rédiger." }
+      ]
+    },
+    {
+      "id": "s2",
+      "example": true,
+      "premise": "[EXEMPLE] Soit quelque chose a toujours existé, soit quelque chose est venu de rien.",
+      "objections": [
+        { "id": "s2-o1", "side": "neutral", "text": "[EXEMPLE] Objection à rédiger." },
+        { "id": "s2-o2", "side": "atheist", "text": "[EXEMPLE] Objection à rédiger." },
+        { "id": "s2-o3", "side": "theist", "text": "[EXEMPLE] Objection à rédiger." }
+      ]
+    }
+  ]
+}
