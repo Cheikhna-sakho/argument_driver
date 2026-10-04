@@ -1,0 +1,96 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  // NestJS compile en CommonJS
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MessageRole {
+  user
+  assistant
+}
+
+enum PremiseAuthor {
+  user
+  ai
+}
+
+enum PremiseStatus {
+  pending
+  accepted
+  rejected_justified
+  rejected_unjustified
+  suspended
+}
+
+model Conversation {
+  id            String   @id @default(uuid())
+  moduleId      String
+  // Étape courante de la carte du module
+  currentStepId String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  messages Message[]
+  premises Premise[]
+  turnLogs TurnLog[]
+}
+
+model Message {
+  id             String      @id @default(uuid())
+  conversationId String
+  role           MessageRole
+  content        String
+  createdAt      DateTime    @default(now())
+
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  premisesSourced Premise[]
+  turnLogs        TurnLog[]
+
+  @@index([conversationId, createdAt])
+}
+
+model Premise {
+  id              String        @id @default(uuid())
+  conversationId  String
+  text            String
+  author          PremiseAuthor
+  status          PremiseStatus @default(pending)
+  // Raison donnée lors d'un rejet
+  reason          String?
+  sourceMessageId String
+  // Prémisse dont celle-ci justifie le rejet (chaîne de récursion)
+  parentId        String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  conversation  Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sourceMessage Message      @relation(fields: [sourceMessageId], references: [id], onDelete: Cascade)
+  parent        Premise?     @relation("PremiseChain", fields: [parentId], references: [id], onDelete: SetNull)
+  children      Premise[]    @relation("PremiseChain")
+  targetedBy    TurnLog[]
+
+  @@index([conversationId])
+}
+
+model TurnLog {
+  id              String   @id @default(uuid())
+  conversationId  String
+  // Réponse de l'IA produite pendant ce tour
+  messageId       String
+  recursionDepth  Int
+  targetPremiseId String?
+  // Texte libre en V1 : on fixera une enum après observation
+  outcome         String
+  createdAt       DateTime @default(now())
+
+  conversation  Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  message       Message      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  targetPremise Premise?     @relation(fields: [targetPremiseId], references: [id], onDelete: SetNull)
+
+  @@index([conversationId])
+}

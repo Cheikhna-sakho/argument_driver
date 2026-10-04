@@ -6,7 +6,9 @@
     "dev": "pnpm db:up && pnpm --filter @app/shared build && pnpm -r --parallel dev",
     "build": "pnpm -r build",
     "db:up": "docker compose up -d --wait",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @app/api db:migrate",
+    "db:studio": "pnpm --filter @app/api db:studio"
   },
   "devDependencies": {
     "@types/node": "^26.6.4",

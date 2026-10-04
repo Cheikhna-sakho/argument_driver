@@ -17,6 +17,7 @@ export default async function Home() {
     <main>
       <h1>Moteur d&apos;arguments</h1>
       <p>API : {health ? '✅ joignable' : '❌ injoignable'}</p>
+      <p>Base : {health?.db === 'ok' ? '✅ connectée' : '❌ indisponible'}</p>
     </main>
   );
 }

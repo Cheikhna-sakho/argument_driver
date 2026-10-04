@@ -23,8 +23,11 @@ packages/shared  Types TypeScript partagés (@app/shared)
 ```bash
 cp .env.example .env   # puis ajuster si besoin
 pnpm install
+pnpm db:up && pnpm db:migrate   # première fois : crée les tables
 pnpm dev               # Postgres (Docker) + shared (watch) + API + front
 ```
+
+Explorer la base : `pnpm db:studio`.
 
 - Front : http://localhost:3000
 - API : http://localhost:3001/health
