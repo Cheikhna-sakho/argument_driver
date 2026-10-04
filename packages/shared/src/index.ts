@@ -1,3 +1,4 @@
+export * from './conversation';
 export * from './module-map';
 
 export interface HealthResponse {

@@ -32,6 +32,8 @@ model Conversation {
   moduleId      String
   // Étape courante de la carte du module
   currentStepId String?
+  // Verrou optimiste : incrémenté à chaque tour, vérifié dans la transaction
+  version       Int      @default(0)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -62,14 +64,19 @@ model Premise {
   status          PremiseStatus @default(pending)
   // Raison donnée lors d'un rejet
   reason          String?
-  sourceMessageId String
+  // null pour une prémisse issue de la carte du module
+  sourceMessageId String?
+  // Étape de la carte dont cette prémisse est la prémisse principale
+  stepId          String?
+  // Date du retrait volontaire d'une prémisse acceptée
+  retractedAt     DateTime?
   // Prémisse dont celle-ci justifie le rejet (chaîne de récursion)
   parentId        String?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
   conversation  Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  sourceMessage Message      @relation(fields: [sourceMessageId], references: [id], onDelete: Cascade)
+  sourceMessage Message?     @relation(fields: [sourceMessageId], references: [id], onDelete: Cascade)
   parent        Premise?     @relation("PremiseChain", fields: [parentId], references: [id], onDelete: SetNull)
   children      Premise[]    @relation("PremiseChain")
   targetedBy    TurnLog[]
@@ -86,6 +93,8 @@ model TurnLog {
   targetPremiseId String?
   // Texte libre en V1 : on fixera une enum après observation
   outcome         String
+  // Observation : version du prompt, modèle, tentatives, suggestions du modèle vs décisions du code
+  meta            Json
   createdAt       DateTime @default(now())
 
   conversation  Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
