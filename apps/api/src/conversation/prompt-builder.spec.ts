@@ -42,8 +42,8 @@ describe('buildStateBlock', () => {
     title: 'M',
     version: 1,
     steps: [
-      { id: 's1', premise: 'P1', objections: [], example: false },
-      { id: 's2', premise: 'P2', objections: [], example: false },
+      { id: 's1', premise: 'P1', objections: [], example: false, dependsOn: [] },
+      { id: 's2', premise: 'P2', objections: [], example: false, dependsOn: [] },
     ],
   };
 

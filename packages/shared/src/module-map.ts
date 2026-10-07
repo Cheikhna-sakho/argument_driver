@@ -13,6 +13,8 @@ export const StepSchema = z.object({
   // Identifiant stable, stocké dans Conversation.currentStepId
   id: z.string().min(1),
   premise: z.string().min(1),
+  // Étapes dont cette prémisse se déduit ; [] = point de départ (axiome ou affirmation de fait)
+  dependsOn: z.array(z.string()).default([]),
   objections: z.array(ObjectionSchema),
   // true = contenu d'exemple, à remplacer
   example: z.boolean().default(false),
@@ -35,6 +37,20 @@ export const ModuleMapSchema = z
         ctx.addIssue({ code: 'custom', message: `Identifiant en double : ${id}` });
       }
       seen.add(id);
+    }
+
+    // Une base doit être une étape antérieure : pas de référence en avant, donc pas de cycle
+    const earlier = new Set<string>();
+    for (const step of map.steps) {
+      for (const dep of step.dependsOn) {
+        if (!earlier.has(dep)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `${step.id} dépend de ${dep}, qui n'est pas une étape antérieure`,
+          });
+        }
+      }
+      earlier.add(step.id);
     }
   });
 

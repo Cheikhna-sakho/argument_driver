@@ -42,6 +42,28 @@ describe('ModuleMapSchema', () => {
     expect(ModuleMapSchema.safeParse(map).success).toBe(false);
   });
 
+  it('refuse une dépendance vers une étape postérieure ou inconnue', () => {
+    const map = {
+      id: 'm',
+      title: 'M',
+      version: 1,
+      steps: [
+        { id: 's1', premise: 'A', objections: [], dependsOn: ['s2'] },
+        { id: 's2', premise: 'B', objections: [], dependsOn: ['x'] },
+      ],
+    };
+    const result = ModuleMapSchema.safeParse(map);
+    expect(result.error?.issues.map((i) => i.message)).toEqual([
+      "s1 dépend de s2, qui n'est pas une étape antérieure",
+      "s2 dépend de x, qui n'est pas une étape antérieure",
+    ]);
+  });
+
+  it('met dependsOn à [] par défaut', () => {
+    const map = { id: 'm', title: 'M', version: 1, steps: [{ id: 's1', premise: 'A', objections: [] }] };
+    expect(ModuleMapSchema.parse(map).steps[0].dependsOn).toEqual([]);
+  });
+
   it('met example à false par défaut', () => {
     const map = { id: 'm', title: 'M', version: 1, steps: [{ id: 's1', premise: 'A', objections: [] }] };
     expect(ModuleMapSchema.parse(map).steps[0].example).toBe(false);

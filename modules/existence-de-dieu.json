@@ -1,26 +1,127 @@
 {
   "id": "existence-de-dieu",
   "title": "Dieu existe-t-il ?",
-  "version": 1,
+  "version": 3,
   "steps": [
     {
       "id": "s1",
-      "example": true,
-      "premise": "[EXEMPLE] Quelque chose existe.",
+      "example": false,
+      "premise": "Quelque chose existe.",
+      "dependsOn": [],
       "objections": [
-        { "id": "s1-o1", "side": "neutral", "text": "[EXEMPLE] Objection à rédiger." },
-        { "id": "s1-o2", "side": "atheist", "text": "[EXEMPLE] Objection à rédiger." },
-        { "id": "s1-o3", "side": "theist", "text": "[EXEMPLE] Objection à rédiger." }
+        { "id": "s1-o1", "side": "neutral", "text": "Ce que je perçois pourrait être une illusion." },
+        { "id": "s1-o2", "side": "atheist", "text": "Accepter cette prémisse n'engage à rien sur Dieu." },
+        { "id": "s1-o3", "side": "theist", "text": "« Exister » ne se dit pas au même sens de Dieu et des choses créées. Un raisonnement qui part d'un sens unique du mot risque d'appliquer à Dieu une catégorie du créé." }
       ]
     },
     {
       "id": "s2",
-      "example": true,
-      "premise": "[EXEMPLE] Soit quelque chose a toujours existé, soit quelque chose est venu de rien.",
+      "example": false,
+      "premise": "Soit quelque chose a toujours existé, soit quelque chose est venu de rien.",
+      "dependsOn": [],
       "objections": [
-        { "id": "s2-o1", "side": "neutral", "text": "[EXEMPLE] Objection à rédiger." },
-        { "id": "s2-o2", "side": "atheist", "text": "[EXEMPLE] Objection à rédiger." },
-        { "id": "s2-o3", "side": "theist", "text": "[EXEMPLE] Objection à rédiger." }
+        { "id": "s2-o1", "side": "neutral", "text": "Faux dilemme possible : une chaîne infinie de choses qui commencent chacune, sans premier terme." },
+        { "id": "s2-o2", "side": "atheist", "text": "Si le temps commence avec l'univers, « toujours » et « venir de » n'ont pas de sens avant ce commencement. La disjonction est formulée dans un cadre temporel qui ne s'applique peut-être pas." },
+        { "id": "s2-o3", "side": "theist", "text": "Pour Dieu, « avoir toujours existé » est inadapté : l'éternité divine est hors du temps, pas une durée sans fin. La formulation devrait parler d'éternité plutôt que de « toujours »." }
+      ]
+    },
+    {
+      "id": "s3",
+      "example": false,
+      "premise": "Rien ne peut produire quelque chose.",
+      "dependsOn": [],
+      "objections": [
+        { "id": "s3-o1", "side": "neutral", "text": "Cette prémisse est-elle démontrée ou admise comme axiome ? Si c'est un axiome, il faut le dire, et la personne est libre de ne pas l'admettre." },
+        { "id": "s3-o2", "side": "atheist", "text": "En physique, des particules apparaissent dans le vide quantique." },
+        { "id": "s3-o3", "side": "theist", "text": "La création à partir de rien semble contredire la prémisse. Précision nécessaire : ce n'est pas le néant qui produit, c'est une cause qui produit sans matière préalable. La prémisse doit être lue comme « le néant ne cause rien »." }
+      ]
+    },
+    {
+      "id": "s4",
+      "example": false,
+      "premise": "Donc quelque chose d'éternel existe.",
+      "dependsOn": ["s1", "s2", "s3"],
+      "objections": [
+        { "id": "s4-o1", "side": "neutral", "text": "La conclusion est présentée comme découlant de s1, s2 et s3. La contester suppose de rejeter l'une d'elles, ou de contester la déduction elle-même." },
+        { "id": "s4-o2", "side": "atheist", "text": "Cet éternel peut être l'univers lui-même, ou la matière, ou les lois physiques." },
+        { "id": "s4-o3", "side": "theist", "text": "Le croyant ne doit pas conclure ici que cet éternel est Dieu. L'étape établit seulement qu'il existe un éternel, pas sa nature." }
+      ]
+    },
+    {
+      "id": "s5",
+      "example": false,
+      "premise": "Ce qui est éternel produit ses effets soit par nécessité, comme un mécanisme, soit par choix, comme une volonté.",
+      "dependsOn": [],
+      "objections": [
+        { "id": "s5-o1", "side": "neutral", "text": "Faux dilemme possible : existe-t-il un troisième mode d'action ? Il faut le nommer et le décrire, pas seulement le supposer." },
+        { "id": "s5-o2", "side": "atheist", "text": "Le hasard, ou l'indéterminisme quantique, serait un troisième mode." },
+        { "id": "s5-o3", "side": "theist", "text": "La distinction confond nécessité d'être et nécessité d'agir. Dieu peut être nécessaire dans son existence et libre dans son action : les deux ne s'opposent pas." }
+      ]
+    },
+    {
+      "id": "s6",
+      "example": false,
+      "premise": "Une cause éternelle qui agit par nécessité produit son effet depuis toujours.",
+      "dependsOn": [],
+      "objections": [
+        { "id": "s6-o1", "side": "neutral", "text": "Un mécanisme peut attendre une condition de déclenchement." },
+        { "id": "s6-o2", "side": "atheist", "text": "Si la cause est hors du temps et que le temps commence avec l'effet, l'effet a un premier instant sans que la cause ait « attendu ». « Depuis toujours » n'a pas de sens hors du temps." },
+        { "id": "s6-o3", "side": "theist", "text": "Certains croyants ont soutenu que le monde procède éternellement de Dieu, comme la lumière du soleil. Cette prémisse est alors vraie, mais elle mène à un monde éternel, pas à un commencement." }
+      ]
+    },
+    {
+      "id": "s7",
+      "example": false,
+      "premise": "L'univers n'existe pas depuis toujours : il a eu un commencement.",
+      "dependsOn": [],
+      "objections": [
+        { "id": "s7-o1", "side": "neutral", "text": "Ambiguïté : « commencement » peut vouloir dire un premier instant, ou seulement un passé de durée finie. Il faut préciser lequel." },
+        { "id": "s7-o2", "side": "atheist", "text": "Le Big Bang est la limite de nos théories, pas forcément un début absolu. Des modèles cosmologiques sans commencement existent, et l'argument de l'entropie suppose que la thermodynamique s'applique à l'univers entier et avant les premiers instants." },
+        { "id": "s7-o3", "side": "theist", "text": "Faire reposer l'argument sur l'état actuel de la cosmologie le rend fragile. Une partie de la tradition croyante tient que le commencement du monde ne se démontre pas par la raison seule." }
+      ]
+    },
+    {
+      "id": "s8",
+      "example": false,
+      "premise": "Donc l'univers a une cause, et cette cause n'est pas l'univers lui-même.",
+      "dependsOn": ["s3", "s7"],
+      "objections": [
+        { "id": "s8-o1", "side": "neutral", "text": "Sophisme de composition possible : ce qui vaut pour les choses dans l'univers (avoir une cause) vaut-il pour l'univers pris comme un tout ?" },
+        { "id": "s8-o2", "side": "atheist", "text": "Si l'univers est la totalité de ce qui existe, il n'y a pas de « dehors » où placer une cause. Et la causalité suppose le temps, qui commence avec l'univers." },
+        { "id": "s8-o3", "side": "theist", "text": "Précision : la cause n'agit pas seulement au début. Une chose qui n'existe pas par elle-même a besoin de sa cause à chaque instant, pas seulement au premier." }
+      ]
+    },
+    {
+      "id": "s9",
+      "example": false,
+      "premise": "La cause de l'univers est éternelle, ou remonte à quelque chose d'éternel.",
+      "dependsOn": ["s4", "s8"],
+      "objections": [
+        { "id": "s9-o1", "side": "neutral", "text": "L'étape reprend la question de s2 : elle doit rester cohérente avec ce que la personne y a répondu." },
+        { "id": "s9-o2", "side": "atheist", "text": "Une chaîne de causes peut remonter à l'infini, sans premier terme. Rien n'oblige à aboutir à quelque chose d'éternel." },
+        { "id": "s9-o3", "side": "theist", "text": "Une partie de la tradition croyante admet qu'une chaîne infinie de causes successives est concevable, et n'exclut que la chaîne de causes qui dépendent les unes des autres au même moment. L'étape doit préciser de quelle chaîne elle parle." }
+      ]
+    },
+    {
+      "id": "s10",
+      "example": false,
+      "premise": "Donc la cause éternelle de l'univers n'agit pas par nécessité.",
+      "dependsOn": ["s6", "s7", "s9"],
+      "objections": [
+        { "id": "s10-o1", "side": "neutral", "text": "La conclusion dépend de s6, s7 et s9. Si l'une d'elles a été suspendue ou rejetée, celle-ci l'est aussi." },
+        { "id": "s10-o2", "side": "atheist", "text": "Une cause nécessaire hors du temps peut produire un univers qui a un premier instant, si le temps commence avec lui. L'objection de s6 s'applique ici." },
+        { "id": "s10-o3", "side": "theist", "text": "Si l'on soutient que le monde procède nécessairement de Dieu, cette étape est rejetée, et le raisonnement ne conclut pas à une volonté." }
+      ]
+    },
+    {
+      "id": "s11",
+      "example": false,
+      "premise": "Donc la cause éternelle de l'univers agit par choix : c'est une volonté.",
+      "dependsOn": ["s5", "s10"],
+      "objections": [
+        { "id": "s11-o1", "side": "neutral", "text": "Ce qui est établi est une cause qui n'agit pas par nécessité. Parler de « volonté » ajoute peut-être plus, par exemple une conscience : il faut examiner si l'étape le justifie." },
+        { "id": "s11-o2", "side": "atheist", "text": "Même accordée, cette volonté n'est pas le Dieu d'une religion : rien ne dit qu'elle est unique, bonne, encore présente, ou qu'elle se soucie des humains." },
+        { "id": "s11-o3", "side": "theist", "text": "Le croyant doit reconnaître que ce raisonnement s'arrête ici. L'unicité, la bonté ou la miséricorde demandent d'autres arguments, ou relèvent de la révélation." }
       ]
     }
   ]
