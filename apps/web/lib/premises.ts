@@ -1,4 +1,4 @@
-import type { PremiseDto, PremiseStatus } from '@app/shared';
+import type { PremiseDto, PremiseKind, PremiseStatus } from '@app/shared';
 
 export const STATUS_LABELS: Record<PremiseStatus, string> = {
   pending: 'en attente',
@@ -6,6 +6,12 @@ export const STATUS_LABELS: Record<PremiseStatus, string> = {
   rejected_justified: 'rejet justifié',
   rejected_unjustified: 'rejet non motivé',
   suspended: 'suspendue',
+};
+
+export const KIND_LABELS: Record<PremiseKind, string> = {
+  stated: 'dite',
+  implicit: 'implicite',
+  factual: 'fait',
 };
 
 // Prémisses créées ou modifiées entre deux états du registre

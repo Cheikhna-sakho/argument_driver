@@ -19,6 +19,13 @@ enum PremiseAuthor {
   ai
 }
 
+// Nature d'une prémisse proposée par le modèle ; null pour les prémisses de la carte
+enum PremiseKind {
+  stated
+  implicit
+  factual
+}
+
 enum PremiseStatus {
   pending
   accepted
@@ -83,6 +90,7 @@ model Premise {
   conversationId  String
   text            String
   author          PremiseAuthor
+  kind            PremiseKind?
   status          PremiseStatus @default(pending)
   // Raison donnée lors d'un rejet
   reason          String?

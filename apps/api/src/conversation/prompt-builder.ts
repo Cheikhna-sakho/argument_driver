@@ -21,6 +21,7 @@ export function buildStateBlock(
       id: p.id,
       texte: p.text,
       auteur: p.author,
+      nature: p.kind ?? 'carte',
       statut: p.status,
       raison: p.reason,
       parentId: p.parentId,

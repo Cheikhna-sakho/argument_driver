@@ -1,4 +1,4 @@
-import { PREMISE_STATUSES } from '@app/shared';
+import { PREMISE_KINDS, PREMISE_STATUSES } from '@app/shared';
 import { z } from 'zod';
 
 // Forme imposée à la sortie du modèle. Tous les champs sont requis (nullable plutôt
@@ -10,6 +10,7 @@ export const TurnOutputSchema = z.object({
       id: z.string().nullable(),
       text: z.string(),
       author: z.enum(['user', 'ai']),
+      kind: z.enum(PREMISE_KINDS),
       status: z.enum(PREMISE_STATUSES),
       reason: z.string().nullable(),
       parentId: z.string().nullable(),

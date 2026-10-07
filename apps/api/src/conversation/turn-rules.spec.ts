@@ -33,6 +33,7 @@ const proposal = (overrides: Partial<TurnOutput['premises'][number]>) => ({
   id: null,
   text: 't',
   author: 'user' as const,
+  kind: 'stated' as const,
   status: 'pending' as const,
   reason: null,
   parentId: null,

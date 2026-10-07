@@ -1,5 +1,5 @@
 import type { PremiseDto } from '@app/shared';
-import { buildTree, PremiseNode, STATUS_LABELS } from '../lib/premises';
+import { buildTree, KIND_LABELS, PremiseNode, STATUS_LABELS } from '../lib/premises';
 
 interface Props {
   premises: PremiseDto[];
@@ -40,6 +40,7 @@ function PremiseItem({
           <span className="badge">{STATUS_LABELS[p.status]}</span>
           {p.retracted && <span className="badge badge-retracted">retirée</span>}
           <span className="author">{p.author === 'ai' ? 'IA' : 'toi'}</span>
+          {p.kind && p.kind !== 'stated' && <span className={`kind kind-${p.kind}`}>{KIND_LABELS[p.kind]}</span>}
           {p.stepId && (
             <span className={p.stepId === currentStepId ? 'step step-current' : 'step'}>
               étape {p.stepId}

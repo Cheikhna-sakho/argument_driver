@@ -284,6 +284,17 @@ textarea {
   color: var(--muted);
 }
 
+.kind {
+  padding: 0 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.kind-implicit {
+  border-style: dashed;
+}
+
 .step-current {
   color: var(--accent);
   font-weight: 600;

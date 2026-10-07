@@ -9,10 +9,16 @@ export type PremiseStatus = (typeof PREMISE_STATUSES)[number];
 
 export type PremiseAuthor = 'user' | 'ai';
 
+// stated : dite par la personne ; implicit : prémisse cachée relevée par l'IA ; factual : affirmation de fait
+export const PREMISE_KINDS = ['stated', 'implicit', 'factual'] as const;
+export type PremiseKind = (typeof PREMISE_KINDS)[number];
+
 export interface PremiseDto {
   id: string;
   text: string;
   author: PremiseAuthor;
+  // null pour une prémisse issue de la carte du module
+  kind: PremiseKind | null;
   status: PremiseStatus;
   reason: string | null;
   parentId: string | null;

@@ -1,4 +1,4 @@
-import type { ModuleMap, PremiseAuthor, PremiseStatus } from '@app/shared';
+import type { ModuleMap, PremiseAuthor, PremiseKind, PremiseStatus } from '@app/shared';
 import type { TurnOutput } from './turn-output.schema';
 
 // Règle générale : le modèle propose, le code tranche.
@@ -7,6 +7,7 @@ export interface RegistryPremise {
   id: string;
   text: string;
   author: PremiseAuthor;
+  kind?: PremiseKind | null;
   status: PremiseStatus;
   reason: string | null;
   parentId: string | null;
@@ -23,6 +24,7 @@ export const FINAL_STATUSES: readonly PremiseStatus[] = [
 export interface PremiseCreate {
   text: string;
   author: PremiseAuthor;
+  kind: PremiseKind;
   status: PremiseStatus;
   reason: string | null;
   parentId: string | null;
@@ -93,6 +95,7 @@ export function planPremiseChanges(
       plan.creates.push({
         text: proposal.text,
         author: proposal.author,
+        kind: proposal.kind,
         status: proposal.status,
         reason: proposal.reason,
         parentId,
