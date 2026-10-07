@@ -4,6 +4,8 @@ Moteur d'analyse d'arguments conversationnel et socratique. L'utilisateur débat
 elle ne défend aucun camp et juge uniquement la solidité des prémisses et du raisonnement.
 Premier module : « Dieu existe-t-il ? ».
 
+Évolutions prévues : voir [ROADMAP.md](ROADMAP.md).
+
 ## Structure
 
 ```

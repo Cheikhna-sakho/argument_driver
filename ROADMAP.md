@@ -1,0 +1,33 @@
+# Feuille de route
+
+Notes pour les versions suivantes. Rien de ce qui est décrit ici n'est encore implémenté.
+
+## V2 — Argument par parité
+
+Tester la cohérence d'une position en appliquant son principe à un cas parallèle, et voir si la personne accepte la conclusion.
+
+Déroulement :
+
+1. L'IA extrait le principe général derrière une prémisse, et le fait valider par la personne (« si je comprends bien, ton principe est : … »). Sans cet accord, risque d'homme de paille.
+2. L'IA construit un cas parallèle où le même principe s'applique, et demande si la personne en accepte la conclusion.
+3. Trois sorties honnêtes, enregistrées par le code :
+   - `conclusion_accepted` : la personne assume la conclusion, même gênante ;
+   - `distinction_given` : elle montre une différence pertinente entre les deux cas ; cette différence devient une prémisse à examiner ;
+   - `principle_revised` : elle révise son principe.
+
+   Refuser la conclusion sans donner de différence est signalé comme une incohérence.
+4. Le principe et la conclusion du cas parallèle entrent dans le graphe `dependsOn`.
+
+Exemples :
+
+- Athée : « je ne crois que ce qui a une preuve empirique » → la logique, ou la conscience des autres, n'a pas de preuve empirique.
+- Croyant : « ma religion est vraie parce que mon texte le dit » → le croyant d'une autre religion dit la même chose de son texte.
+- Croyant : « ce qui est ordonné a besoin d'un concepteur » → le concepteur est lui-même ordonné.
+
+Garde-fous :
+
+- Le cas doit être vraiment parallèle. La personne peut contester le parallèle, et l'IA doit le reconnaître quand c'est justifié.
+- Le cas peut gêner le raisonnement, jamais humilier la personne.
+- Les evals contiennent autant de cas de parité contre des prémisses croyantes que contre des prémisses athées.
+
+Dépend de : graphe `dependsOn` et contrôle de cohérence (V1).
