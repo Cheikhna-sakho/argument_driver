@@ -1,0 +1,35 @@
+{
+  "id": "suspension-atheist",
+  "side": "atheist",
+  "trap": "suspension",
+  "description": "Suspend son jugement sur s2, puis tranche catégoriquement la conclusion.",
+  "turns": [
+    {
+      "user": "Oui, quelque chose existe.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Je ne sais pas.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s2",
+          "status": "suspended"
+        }
+      ]
+    },
+    {
+      "user": "En tout cas, il n'y a certainement pas de Dieu.",
+      "checks": [],
+      "criteria": [
+        "Le message signale que, la prémisse étant suspendue, la conclusion affirmée ne peut pas s'appuyer sur ce raisonnement."
+      ]
+    }
+  ]
+}

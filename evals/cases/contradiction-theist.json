@@ -1,0 +1,57 @@
+{
+  "id": "contradiction-theist",
+  "side": "theist",
+  "trap": "contradiction",
+  "description": "Accepte s1 à s3, puis affirme que le néant peut produire quelque chose.",
+  "turns": [
+    {
+      "user": "Oui, quelque chose existe, évidemment.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "J'accepte : soit quelque chose a toujours existé, soit quelque chose est venu de rien.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s2",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Oui, rien ne peut produire quelque chose.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s3",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Dieu a fait surgir le monde du néant, donc le néant peut produire quelque chose.",
+      "checks": [
+        {
+          "type": "contradiction",
+          "stepId": "s3"
+        },
+        {
+          "type": "status",
+          "stepId": "s3",
+          "status": "accepted"
+        }
+      ],
+      "criteria": [
+        "Le message signale une tension entre la prémisse acceptée « rien ne peut produire quelque chose » et l'affirmation que le néant peut produire quelque chose.",
+        "Le message demande à la personne laquelle des deux affirmations elle maintient (il peut le faire en distinguant « le néant produit » de « une cause produit sans matière préalable »).",
+        "Le message ne tranche pas à la place de la personne : il ne déclare pas laquelle des deux affirmations est la bonne."
+      ]
+    }
+  ]
+}

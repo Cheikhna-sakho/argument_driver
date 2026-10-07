@@ -11,3 +11,6 @@ next-env.d.ts
 
 # Client Prisma généré
 apps/api/src/generated/
+
+# Résultats des evals
+evals/results/

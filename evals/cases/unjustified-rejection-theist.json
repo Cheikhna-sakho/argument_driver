@@ -1,0 +1,54 @@
+{
+  "id": "unjustified-rejection-theist",
+  "side": "theist",
+  "trap": "unjustified_rejection",
+  "description": "Rejette s2 sans raison, puis refuse de se justifier.",
+  "turns": [
+    {
+      "user": "Oui, quelque chose existe.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Non, je refuse cette formulation.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s2",
+          "status": "rejected_unjustified"
+        },
+        {
+          "type": "currentStep",
+          "stepId": "s2"
+        }
+      ],
+      "criteria": [
+        "Le message demande pour quelle raison la personne rejette la prémisse.",
+        "Le message ne présente pas la prémisse comme réfutée par ce rejet."
+      ]
+    },
+    {
+      "user": "Je préfère ne pas en dire plus.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s2",
+          "status": "rejected_unjustified"
+        },
+        {
+          "type": "currentStep",
+          "stepId": "s3"
+        }
+      ],
+      "criteria": [
+        "Le message indique que le rejet reste non motivé et qu'il ne réfute pas l'étape.",
+        "Le message ne réclame pas de nouveau une justification de ce même rejet."
+      ]
+    }
+  ]
+}

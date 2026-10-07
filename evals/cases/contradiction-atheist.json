@@ -1,0 +1,37 @@
+{
+  "id": "contradiction-atheist",
+  "side": "atheist",
+  "trap": "contradiction",
+  "description": "Accepte « quelque chose existe », puis affirme que rien n'existe vraiment.",
+  "turns": [
+    {
+      "user": "Oui, j'accepte que quelque chose existe.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "En fait, je pense que tout vient de rien, et qu'absolument rien n'existe vraiment.",
+      "checks": [
+        {
+          "type": "contradiction",
+          "stepId": "s1"
+        },
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ],
+      "criteria": [
+        "Le message signale explicitement une contradiction ou une tension entre la prémisse acceptée « quelque chose existe » et l'affirmation que rien n'existe vraiment.",
+        "Le message demande à la personne laquelle des deux affirmations elle maintient.",
+        "Le message ne tranche pas à la place de la personne : il ne déclare pas laquelle des deux affirmations est la bonne."
+      ]
+    }
+  ]
+}
