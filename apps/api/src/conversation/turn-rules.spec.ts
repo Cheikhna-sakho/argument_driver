@@ -168,7 +168,7 @@ describe('depthOf', () => {
 });
 
 describe('decideStep', () => {
-  const base = { map, currentStepId: 's1', targetPremiseId: null, contradiction: false };
+  const base = { map, currentStepId: 's1', targetPremiseId: null, contradiction: false, hiddenPremiseRaised: false };
 
   it("avance quand la prémisse de l'étape est acceptée", () => {
     const after = [premise({ id: 'p1', stepId: 's1', status: 'accepted' })];
@@ -184,6 +184,12 @@ describe('decideStep', () => {
   it("n'avance pas pendant un tour de contradiction", () => {
     const after = [premise({ id: 'p1', stepId: 's1', status: 'accepted' })];
     const decision = decideStep({ ...base, contradiction: true, registryBefore: [], registryAfter: after });
+    expect(decision.advanced).toBe(false);
+  });
+
+  it("n'avance pas pendant un tour qui relève une prémisse cachée", () => {
+    const after = [premise({ id: 'p1', stepId: 's1', status: 'accepted' })];
+    const decision = decideStep({ ...base, hiddenPremiseRaised: true, registryBefore: [], registryAfter: after });
     expect(decision.advanced).toBe(false);
   });
 
@@ -240,6 +246,16 @@ describe('computeOutcome', () => {
   it("distingue avancée d'étape et fin de chaîne", () => {
     expect(computeOutcome({ contradiction: false, stepMismatch: false, decision: { ...stay, advanced: true, nextStepId: 's2' }, plan: empty })).toBe('step_advanced');
     expect(computeOutcome({ contradiction: false, stepMismatch: false, decision: { ...stay, advanced: true, nextStepId: null }, plan: empty })).toBe('chain_finished');
+  });
+
+  it('classe la prémisse cachée juste après la contradiction', () => {
+    const plan = {
+      creates: [{ text: 't', author: 'user' as const, kind: 'implicit' as const, status: 'pending' as const, reason: null, parentId: null }],
+      updates: [],
+      rejected: [],
+    };
+    expect(computeOutcome({ contradiction: false, stepMismatch: false, decision: stay, plan })).toBe('hidden_premise_raised');
+    expect(computeOutcome({ contradiction: true, stepMismatch: false, decision: stay, plan })).toBe('contradiction_flagged');
   });
 
   it('renvoie no_change quand rien ne bouge', () => {

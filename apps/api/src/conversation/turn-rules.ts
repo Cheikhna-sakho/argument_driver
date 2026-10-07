@@ -199,11 +199,12 @@ export function decideStep(params: {
   registryAfter: RegistryPremise[];
   targetPremiseId: string | null;
   contradiction: boolean;
+  hiddenPremiseRaised: boolean;
 }): StepDecision {
   const { map, currentStepId, registryBefore, registryAfter, targetPremiseId } = params;
   const stay: StepDecision = { advanced: false, nextStepId: currentStepId, blocked: false };
-  // Une contradiction est le sujet du tour : on ne quitte pas l'étape avant qu'elle soit réglée
-  if (currentStepId === null || params.contradiction) return stay;
+  // Une contradiction ou une prémisse cachée est le sujet du tour : l'étape attend
+  if (currentStepId === null || params.contradiction || params.hiddenPremiseRaised) return stay;
 
   const stepPremise = registryAfter.find((p) => p.stepId === currentStepId);
   if (!stepPremise || !FINAL_STATUSES.includes(stepPremise.status)) return stay;
@@ -237,8 +238,14 @@ export function detectStepMismatch(params: {
   return modelMovedOn !== params.decision.advanced;
 }
 
+// Le tour relève une prémisse cachée : une prémisse implicite de la personne, créée en attente
+export function raisesHiddenPremise(plan: PremisePlan): boolean {
+  return plan.creates.some((c) => c.kind === 'implicit' && c.author === 'user' && c.status === 'pending');
+}
+
 export type TurnOutcome =
   | 'contradiction_flagged'
+  | 'hidden_premise_raised'
   | 'step_mismatch'
   | 'chain_finished'
   | 'step_advanced'
@@ -254,6 +261,7 @@ export function computeOutcome(params: {
 }): TurnOutcome {
   const { contradiction, decision, plan } = params;
   if (contradiction) return 'contradiction_flagged';
+  if (raisesHiddenPremise(plan)) return 'hidden_premise_raised';
   if (params.stepMismatch) return 'step_mismatch';
   if (decision.advanced) return decision.nextStepId === null ? 'chain_finished' : 'step_advanced';
   if (decision.blocked) return 'step_blocked';

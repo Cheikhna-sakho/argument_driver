@@ -20,6 +20,7 @@ import {
   depthOf,
   detectStepMismatch,
   planPremiseChanges,
+  raisesHiddenPremise,
   RegistryPremise,
 } from './turn-rules';
 
@@ -153,6 +154,7 @@ export class ConversationService {
         registryAfter,
         targetPremiseId,
         contradiction: output.contradiction !== null,
+        hiddenPremiseRaised: raisesHiddenPremise(plan),
       });
       if (decision.advanced) {
         await tx.conversation.update({

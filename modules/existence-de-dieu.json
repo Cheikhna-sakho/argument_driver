@@ -1,7 +1,7 @@
 {
   "id": "existence-de-dieu",
   "title": "Dieu existe-t-il ?",
-  "version": 3,
+  "version": 4,
   "steps": [
     {
       "id": "s1",
@@ -33,7 +33,7 @@
       "objections": [
         { "id": "s3-o1", "side": "neutral", "text": "Cette prémisse est-elle démontrée ou admise comme axiome ? Si c'est un axiome, il faut le dire, et la personne est libre de ne pas l'admettre." },
         { "id": "s3-o2", "side": "atheist", "text": "En physique, des particules apparaissent dans le vide quantique." },
-        { "id": "s3-o3", "side": "theist", "text": "La création à partir de rien semble contredire la prémisse. Précision nécessaire : ce n'est pas le néant qui produit, c'est une cause qui produit sans matière préalable. La prémisse doit être lue comme « le néant ne cause rien »." }
+        { "id": "s3-o3", "side": "theist", "text": "La création à partir de rien semble contredire la prémisse." }
       ]
     },
     {

@@ -31,3 +31,7 @@ Garde-fous :
 - Les evals contiennent autant de cas de parité contre des prémisses croyantes que contre des prémisses athées.
 
 Dépend de : graphe `dependsOn` et contrôle de cohérence (V1).
+
+## V2 — Module contraire
+
+Une seule chaîne qui mène à une conclusion rend l'outil structurellement favorable à un camp, même avec une IA neutre. Ajouter un module construit dans l'autre sens (par exemple le problème du mal), avec les mêmes règles et les mêmes evals.
