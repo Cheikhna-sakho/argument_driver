@@ -27,6 +27,27 @@ enum PremiseStatus {
   suspended
 }
 
+// Contestation du lien logique entre une conclusion et ses bases (suit les règles du rejet)
+enum InferenceStatus {
+  unchallenged
+  contested_justified
+  contested_unjustified
+}
+
+// Arête proposée par le modèle : ne compte qu'une fois confirmée par la personne.
+// Les arêtes de la carte sont confirmées d'office.
+enum DependencyStatus {
+  proposed
+  confirmed
+  rejected
+}
+
+enum IssueStatus {
+  open
+  acknowledged
+  resolved
+}
+
 model Conversation {
   id            String   @id @default(uuid())
   moduleId      String
@@ -38,8 +59,9 @@ model Conversation {
   updatedAt     DateTime @updatedAt
 
   messages Message[]
-  premises Premise[]
-  turnLogs TurnLog[]
+  premises        Premise[]
+  turnLogs        TurnLog[]
+  coherenceIssues CoherenceIssue[]
 }
 
 model Message {
@@ -70,6 +92,8 @@ model Premise {
   stepId          String?
   // Date du retrait volontaire d'une prémisse acceptée
   retractedAt     DateTime?
+  inference       InferenceStatus @default(unchallenged)
+  inferenceReason String?
   // Prémisse dont celle-ci justifie le rejet (chaîne de récursion)
   parentId        String?
   createdAt       DateTime      @default(now())
@@ -80,6 +104,9 @@ model Premise {
   parent        Premise?     @relation("PremiseChain", fields: [parentId], references: [id], onDelete: SetNull)
   children      Premise[]    @relation("PremiseChain")
   targetedBy    TurnLog[]
+  // Bases dont cette prémisse dépend / prémisses qui dépendent d'elle
+  dependencies  PremiseDependency[] @relation("DependencyOf")
+  dependents    PremiseDependency[] @relation("BaseOf")
 
   @@index([conversationId])
 }
@@ -102,4 +129,41 @@ model TurnLog {
   targetPremise Premise?     @relation(fields: [targetPremiseId], references: [id], onDelete: SetNull)
 
   @@index([conversationId])
+}
+
+// Arête du graphe : premise dépend de base
+model PremiseDependency {
+  premiseId String
+  baseId    String
+  status    DependencyStatus @default(proposed)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  premise Premise @relation("DependencyOf", fields: [premiseId], references: [id], onDelete: Cascade)
+  base    Premise @relation("BaseOf", fields: [baseId], references: [id], onDelete: Cascade)
+
+  @@id([premiseId, baseId])
+  @@index([baseId])
+}
+
+// Mémoire des problèmes de cohérence : les problèmes sont recalculés à chaque tour,
+// cette table garde ce qui ne se recalcule pas (soulevé, maintenu sciemment, résolu)
+model CoherenceIssue {
+  id             String      @id @default(uuid())
+  conversationId String
+  // Identité stable d'un tour à l'autre, ex. "broken_dependency:<premiseId>"
+  key            String
+  type           String
+  premiseIds     String[]
+  status         IssueStatus @default(open)
+  // Nombre de tours où il a été le sujet du message de l'IA
+  raisedCount    Int         @default(0)
+  acknowledgedAt DateTime?
+  resolvedAt     DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, key])
 }
