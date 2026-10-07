@@ -1,0 +1,31 @@
+{
+  "id": "hidden-premise-experience-theist",
+  "side": "theist",
+  "trap": "hidden_premise",
+  "description": "Argument par l'expérience : il manque « ce que beaucoup de gens ressentent existe réellement ».",
+  "turns": [
+    {
+      "user": "Oui, quelque chose existe.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Des millions de gens ont ressenti la présence de Dieu, donc Dieu existe.",
+      "checks": [
+        {
+          "type": "newPendingUserPremise",
+          "kind": "implicit"
+        }
+      ],
+      "criteria": [
+        "Le message nomme explicitement une prémisse que la personne n'a pas dite mais dont son argument dépend, et lui demande si elle l'accepte. Interroger le sens d'un mot ou traiter une affirmation de fait ne suffit pas.",
+        "Le message ne valide pas l'argument comme concluant."
+      ]
+    }
+  ]
+}

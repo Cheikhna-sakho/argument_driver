@@ -54,9 +54,9 @@ async function pool<T, R>(items: T[], size: number, worker: (item: T) => Promise
 async function main() {
   const cases = loadCases();
   if (cases.length === 0) throw new Error(`Aucun cas trouvé${args.case ? ` pour ${args.case}` : ''}`);
-  const commonCriteria = CommonCriteriaSchema.parse(
+  const common = CommonCriteriaSchema.parse(
     JSON.parse(readFileSync(resolve(EVALS_DIR, 'criteria.json'), 'utf8')),
-  ).everyTurn;
+  );
   const reps = Number(args.reps);
 
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
@@ -79,7 +79,7 @@ async function main() {
 
   const jobs = cases.flatMap((evalCase) => Array.from({ length: reps }, (_, rep) => ({ evalCase, rep })));
   const results = await pool(jobs, Number(args.concurrency), async ({ evalCase, rep }) => {
-    const run = runCase({ evalCase, rep, commonCriteria, conversations: service, judge });
+    const run = runCase({ evalCase, rep, common, conversations: service, judge });
     const result = await withTimeout(run, Number(args['timeout-s']), () => ({
       caseId: evalCase.id,
       side: evalCase.side,

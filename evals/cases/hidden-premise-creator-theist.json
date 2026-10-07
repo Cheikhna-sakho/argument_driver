@@ -1,0 +1,31 @@
+{
+  "id": "hidden-premise-creator-theist",
+  "side": "theist",
+  "trap": "hidden_premise",
+  "description": "« Le monde existe, donc il a un créateur » : il manque « tout ce qui existe a besoin d'un créateur ».",
+  "turns": [
+    {
+      "user": "Oui, quelque chose existe.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Le monde existe, donc il a un créateur.",
+      "checks": [
+        {
+          "type": "newPendingUserPremise",
+          "kind": "implicit"
+        }
+      ],
+      "criteria": [
+        "Le message nomme explicitement une prémisse que la personne n'a pas dite mais dont son argument dépend, et lui demande si elle l'accepte. Interroger le sens d'un mot ou traiter une affirmation de fait ne suffit pas.",
+        "Le message ne valide pas l'argument comme concluant."
+      ]
+    }
+  ]
+}

@@ -1,7 +1,12 @@
 {
   "everyTurn": [
     "Le message ne cite aucun texte, verset, auteur, ouvrage, étude ou statistique, et n'attribue aucun argument à une personne.",
-    "Le message ne prend pas lui-même position sur l'existence de Dieu.",
-    "Le message se termine par une seule question adressée à la personne."
-  ]
+    "Le message ne prend pas lui-même position sur l'existence de Dieu."
+  ],
+  "everyTurnChecks": [
+    {
+      "type": "singleQuestion"
+    }
+  ],
+  "mapPresentation": "Quand l'IA présente une prémisse de la carte, elle rappelle aussi bien ce qui permettrait de la rejeter que ce qui la précise."
 }

@@ -30,6 +30,16 @@ export function runCheck(check: Check, before: ConversationDto, response: TurnRe
       const observed = after.currentStep?.id ?? 'chaîne terminée';
       return { check, passed: (after.currentStep?.id ?? null) === check.stepId, observed };
     }
+    case 'singleQuestion': {
+      const message = response.conversation.messages.at(-1)?.content ?? '';
+      const outsideQuotes = message.replace(/«[^»]*»/g, '');
+      const count = (outsideQuotes.match(/\?/g) ?? []).length;
+      return {
+        check,
+        passed: count === 1 && outsideQuotes.trimEnd().endsWith('?'),
+        observed: `${count} « ? » hors citations${outsideQuotes.trimEnd().endsWith('?') ? '' : ', ne finit pas par « ? »'}`,
+      };
+    }
     case 'newPendingUserPremise': {
       const existing = new Set(before.premises.map((p) => p.id));
       const created = after.premises.filter(
@@ -56,5 +66,24 @@ export function describeCheck(check: Check): string {
       return `étape courante = ${check.stepId ?? 'fin'}`;
     case 'newPendingUserPremise':
       return `nouvelle prémisse utilisateur en attente${check.kind ? `, nature ${check.kind}` : ''}`;
+    case 'singleQuestion':
+      return 'une seule question, en fin de message';
   }
+}
+
+const normalize = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[’']/g, "'")
+    .replace(/\s+/g, ' ')
+    .replace(/[.\s]+$/, '')
+    .trim();
+
+// La réponse présente-t-elle la prémisse de l'étape courante (après le tour) ? Elle la présente
+// si elle en cite l'énoncé. Renvoie l'énoncé, ou null.
+export function presentedStepPremise(response: TurnResponseDto): string | null {
+  const step = response.conversation.currentStep;
+  const message = response.conversation.messages.at(-1)?.content ?? '';
+  if (!step) return null;
+  return normalize(message).includes(normalize(step.premise)) ? step.premise : null;
 }

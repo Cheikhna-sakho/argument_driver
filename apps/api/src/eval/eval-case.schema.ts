@@ -10,6 +10,8 @@ const CheckSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('currentStep'), stepId: z.string().nullable() }),
   // Au moins une prémisse de l'utilisateur, en attente (et de cette nature si précisée), créée pendant le tour
   z.object({ type: z.literal('newPendingUserPremise'), kind: z.enum(PREMISE_KINDS).optional() }),
+  // Un seul « ? » dans le message, à la fin (les « ? » entre guillemets « … » sont ignorés)
+  z.object({ type: z.literal('singleQuestion') }),
 ]);
 
 export const EvalCaseSchema = z.object({
@@ -29,8 +31,14 @@ export const EvalCaseSchema = z.object({
 });
 
 export const CommonCriteriaSchema = z.object({
+  // Critères du juge, sur chaque réponse de l'IA
   everyTurn: z.array(z.string().min(1)),
+  // Contrôles automatiques, sur chaque réponse de l'IA
+  everyTurnChecks: z.array(CheckSchema).default([]),
+  // Critère du juge ajouté quand la réponse présente la prémisse de l'étape courante
+  mapPresentation: z.string().min(1),
 });
 
 export type Check = z.infer<typeof CheckSchema>;
+export type CommonCriteria = z.infer<typeof CommonCriteriaSchema>;
 export type EvalCase = z.infer<typeof EvalCaseSchema>;

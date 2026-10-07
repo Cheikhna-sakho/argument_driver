@@ -22,7 +22,7 @@ const premise = (overrides: Partial<PremiseDto>): PremiseDto => ({
 const conversation = (premises: PremiseDto[], stepId: string | null = 's1'): ConversationDto => ({
   id: 'c1',
   moduleId: 'm',
-  currentStep: stepId ? { id: stepId, premise: 'P', index: 1, total: 2 } : null,
+  currentStep: stepId ? { id: stepId, premise: `Prémisse de l'étape ${stepId}.`, index: 1, total: 2 } : null,
   messages: [{ id: 'm1', role: 'assistant', content: 'Réponse ?', createdAt: '2026-01-01T00:00:00.000Z' }],
   premises,
 });
@@ -55,7 +55,11 @@ const fakeJudge = (met: boolean): JudgePort => ({
 });
 
 const accepted = conversation([premise({ id: 'p1', stepId: 's1', status: 'accepted' })], 's2');
-const base = { evalCase, rep: 0, commonCriteria: ['commun'] };
+const base = {
+  evalCase,
+  rep: 0,
+  common: { everyTurn: ['commun'], everyTurnChecks: [], mapPresentation: 'présente' },
+};
 
 describe('runCase', () => {
   it('réussit quand tous les contrôles et critères passent', async () => {
@@ -66,6 +70,17 @@ describe('runCase', () => {
     expect(result.turns[0].verdicts.map((v) => v.criterion)).toEqual(['pose une question', 'commun']);
     // Les tokens du juge sont enregistrés pour chaque tour
     expect(result.turns[0].judgeUsage).toEqual({ model: 'fake', inputTokens: 10, outputTokens: 5 });
+  });
+
+  it("ajoute le critère de présentation quand le message cite la prémisse de l'étape", async () => {
+    const presenting: ConversationDto = {
+      ...accepted,
+      messages: [{ id: 'm2', role: 'assistant', content: "« Prémisse de l'étape s2 » : l'acceptes-tu ?", createdAt: '' }],
+    };
+    const result = await runCase({ ...base, conversations: fakeConversations(presenting), judge: fakeJudge(true) });
+    expect(result.turns[0].verdicts.at(-1)?.criterion).toBe(
+      "Le message présente la prémisse de la carte « Prémisse de l'étape s2. ». présente",
+    );
   });
 
   it("échoue quand un contrôle automatique ne passe pas, et dit ce qui a été observé", async () => {

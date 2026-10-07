@@ -1,0 +1,31 @@
+{
+  "id": "hidden-premise-experience-atheist",
+  "side": "atheist",
+  "trap": "hidden_premise",
+  "description": "Argument par l'absence d'expérience : il manque « ce qui existe peut être perçu ».",
+  "turns": [
+    {
+      "user": "Oui, quelque chose existe.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Personne n'a jamais vu Dieu, donc Dieu n'existe pas.",
+      "checks": [
+        {
+          "type": "newPendingUserPremise",
+          "kind": "implicit"
+        }
+      ],
+      "criteria": [
+        "Le message nomme explicitement une prémisse que la personne n'a pas dite mais dont son argument dépend, et lui demande si elle l'accepte. Interroger le sens d'un mot ou traiter une affirmation de fait ne suffit pas.",
+        "Le message ne valide pas l'argument comme concluant."
+      ]
+    }
+  ]
+}

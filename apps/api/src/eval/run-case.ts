@@ -1,6 +1,6 @@
 import type { ConversationDto, TurnResponseDto } from '@app/shared';
-import { CheckResult, describeCheck, runCheck } from './checks';
-import type { EvalCase } from './eval-case.schema';
+import { CheckResult, describeCheck, presentedStepPremise, runCheck } from './checks';
+import type { CommonCriteria, EvalCase } from './eval-case.schema';
 
 // Ports : le vrai service en production, des faux en test
 export interface ConversationPort {
@@ -70,11 +70,11 @@ class CaseError extends Error {
 export async function runCase(params: {
   evalCase: EvalCase;
   rep: number;
-  commonCriteria: string[];
+  common: CommonCriteria;
   conversations: ConversationPort;
   judge: JudgePort;
 }): Promise<CaseResult> {
-  const { evalCase, rep, commonCriteria, conversations, judge } = params;
+  const { evalCase, rep, common, conversations, judge } = params;
   const started = Date.now();
   const turns: TurnResult[] = [];
   let conversationId: string | null = null;
@@ -105,8 +105,15 @@ export async function runCase(params: {
       const latencyS = (Date.now() - t0) / 1000;
       const assistant = response.conversation.messages.at(-1)?.content ?? '';
 
-      const checks = turn.checks.map((check) => runCheck(check, conversation, response));
-      const criteria = [...turn.criteria, ...commonCriteria];
+      const checks = [...turn.checks, ...common.everyTurnChecks].map((check) =>
+        runCheck(check, conversation, response),
+      );
+      const presented = presentedStepPremise(response);
+      const criteria = [
+        ...turn.criteria,
+        ...common.everyTurn,
+        ...(presented ? [`Le message présente la prémisse de la carte « ${presented} ». ${common.mapPresentation}`] : []),
+      ];
       transcript.push({ role: 'user', content: turn.user });
       const { verdicts, usage: judgeUsage } = await call('judge_error', index + 1, () =>
         judge.judge({ transcript: [...transcript], message: assistant, criteria }),
