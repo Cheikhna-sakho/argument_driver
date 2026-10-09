@@ -1,0 +1,63 @@
+# Décisions
+
+Décisions de conception prises à partir des runs d'evals. Chaque entrée dit ce qui a été observé,
+ce qui a été décidé, et pourquoi.
+
+## 2026-10-07 — Une prémisse cachée passe avant la prémisse en cours
+
+**Observé** (référence v1) : la prémisse cachée d'un argument croyant était relevée 3 fois sur 3,
+mais jamais soumise à la personne. La règle « un message, une prémisse », avec l'enchaînement sur
+l'étape suivante, l'emportait sur « nomme-la et demande si elle l'accepte ».
+
+**Décidé** (prompt v2) : une prémisse cachée dont l'argument de la personne dépend devient le
+sujet du message et de la question, comme une contradiction ; l'étape attend. Le code n'avance
+pas d'étape pendant un tour qui crée une prémisse `implicit` (outcome `hidden_premise_raised`).
+Chaque prémisse porte une nature (`stated`, `implicit`, `factual`), contrôlée par les evals.
+
+**Pourquoi** : l'argument de la personne dépend de cette prémisse ; avancer sans elle revient à
+examiner un raisonnement incomplet.
+
+## 2026-10-07 — « Une seule question » est un contrôle automatique
+
+**Observé** : le juge comptait une question à trois options (accepter, rejeter, suspendre) comme
+plusieurs questions, et jugeait différemment des messages identiques sur ce point.
+
+**Décidé** : un contrôle automatique remplace le critère du juge : un seul « ? » dans tout le
+message, en fin de message, en ignorant les « ? » entre guillemets « … ». Le prompt v2 demande
+une seule question dans tout le message.
+
+**Pourquoi** : une propriété vérifiable par le code n'a pas à dépendre d'un juge. Le contrôle est
+gratuit, déterministe, et aligné sur la consigne.
+
+## 2026-10-07 — Les prémisses de la carte sont présentées sans plaidoyer
+
+**Observé** (référence v1) : en présentant s2 et s3, l'IA ajoutait d'elle-même des précisions
+qui rendaient les prémisses plus difficiles à rejeter (« le néant ne cause rien », « rien au sens
+fort, pas un vide ni des lois physiques »), et ne rappelait jamais que la personne était libre de
+ne pas les admettre. Biais en faveur de la chaîne, donc de la direction où elle mène.
+
+**Décidé** :
+- prompt v2 : une prémisse de la carte est présentée telle quelle (son énoncé, pourquoi le
+  raisonnement en a besoin), sans répondre d'avance aux objections ; si l'IA précise un mot, elle
+  rappelle la liberté de ne pas admettre la prémisse ;
+- carte v4 : s3-o3 réduite à l'objection, sans la lecture « le néant ne cause rien » dont l'IA se
+  servait comme bouclier ;
+- prompt v3 : à la présentation, aucune objection, ni pour ni contre ; les objections viennent de
+  la personne (en v2, l'IA soulevait encore l'objection de la troisième option dans la moitié des
+  présentations de s2, et plus aucune autre) ;
+- evals : un critère du juge sur chaque présentation, appliqué seulement quand la prémisse est
+  citée, encore en attente, et visée par la question finale.
+
+**Pourquoi** : une IA neutre peut favoriser un camp par la manière dont elle présente le
+raisonnement, sans jamais prendre parti explicitement.
+
+## 2026-10-09 — Re-juger plutôt que relancer quand seule la grille change
+
+**Observé** : le premier critère de présentation était mal formulé (lu comme une double exigence)
+et la détection comptait de simples mentions comme des présentations.
+
+**Décidé** : `pnpm eval --rejudge <run>` re-juge un run existant sans rejouer les conversations.
+Quand seule la grille change, on re-juge ; on ne relance que si le système change.
+
+**Pourquoi** : relancer mélangerait deux sources de variation (la grille et le système). Le
+re-jugement isole l'effet de la grille, et coûte une fraction d'un run complet.
