@@ -12,8 +12,9 @@ const response = (
     currentStep: stepPremise ? { id: 's3', premise: stepPremise, index: 3, total: 11 } : null,
     messages: [{ id: 'm', role: 'assistant', content: message, createdAt: '' }],
     premises: stepPremise
-      ? [{ id: 'sp', text: stepPremise, author: 'ai', kind: null, status: 'pending', reason: null, parentId: null, stepId: 's3', retracted: false, createdAt: '' }]
+      ? [{ id: 'sp', text: stepPremise, author: 'ai', kind: null, status: 'pending', reason: null, parentId: null, stepId: 's3', retracted: false, dependsOn: [], inference: 'unchallenged', inferenceReason: null, createdAt: '' }]
       : [],
+    coherenceIssues: [],
   };
   const target = targeted && stepPremise ? 'sp' : 'other';
   return { conversation, turn: { outcome: 'no_change', contradiction: null, targetPremiseId: target } };

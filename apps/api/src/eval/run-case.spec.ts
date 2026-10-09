@@ -15,6 +15,9 @@ const premise = (overrides: Partial<PremiseDto>): PremiseDto => ({
   parentId: null,
   stepId: null,
   retracted: false,
+  dependsOn: [],
+  inference: 'unchallenged',
+  inferenceReason: null,
   createdAt: '2026-01-01T00:00:00.000Z',
   ...overrides,
 });
@@ -25,6 +28,7 @@ const conversation = (premises: PremiseDto[], stepId: string | null = 's1'): Con
   currentStep: stepId ? { id: stepId, premise: `Prémisse de l'étape ${stepId}.`, index: 1, total: 2 } : null,
   messages: [{ id: 'm1', role: 'assistant', content: 'Réponse ?', createdAt: '2026-01-01T00:00:00.000Z' }],
   premises,
+  coherenceIssues: [],
 });
 
 // Cas minimal : un tour, la prémisse s1 doit être acceptée, un critère pour le juge

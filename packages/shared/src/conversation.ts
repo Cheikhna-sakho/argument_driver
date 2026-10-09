@@ -13,6 +13,9 @@ export type PremiseAuthor = 'user' | 'ai';
 export const PREMISE_KINDS = ['stated', 'implicit', 'factual'] as const;
 export type PremiseKind = (typeof PREMISE_KINDS)[number];
 
+export type InferenceStatus = 'unchallenged' | 'contested_justified' | 'contested_unjustified';
+export type DependencyStatus = 'proposed' | 'confirmed' | 'rejected';
+
 export interface PremiseDto {
   id: string;
   text: string;
@@ -24,7 +27,19 @@ export interface PremiseDto {
   parentId: string | null;
   stepId: string | null;
   retracted: boolean;
+  // Bases de cette prémisse ; seules les arêtes confirmées comptent pour la cohérence
+  dependsOn: { baseId: string; status: DependencyStatus }[];
+  inference: InferenceStatus;
+  inferenceReason: string | null;
   createdAt: string;
+}
+
+export interface CoherenceIssueDto {
+  key: string;
+  type: 'dependency_cycle' | 'broken_dependency' | 'rejected_conclusion' | 'unpropagated_suspension';
+  premiseIds: string[];
+  status: 'open' | 'acknowledged' | 'resolved';
+  raisedCount: number;
 }
 
 export interface MessageDto {
@@ -49,6 +64,7 @@ export interface ConversationDto {
   currentStep: CurrentStepDto | null;
   messages: MessageDto[];
   premises: PremiseDto[];
+  coherenceIssues: CoherenceIssueDto[];
 }
 
 export interface TurnResponseDto {

@@ -25,6 +25,8 @@ const output = (overrides: Partial<TurnOutput> = {}): TurnOutput => ({
   targetPremise: { id: null, text: '' },
   contradiction: null,
   retraction: null,
+  dependencyDecisions: [],
+  acknowledgedIssues: [],
   stepCompleted: false,
   ...overrides,
 });
@@ -37,6 +39,9 @@ const proposal = (overrides: Partial<TurnOutput['premises'][number]>) => ({
   status: 'pending' as const,
   reason: null,
   parentId: null,
+  dependsOn: [],
+  inference: 'unchallenged' as const,
+  inferenceReason: null,
   ...overrides,
 });
 
@@ -193,6 +198,25 @@ describe('decideStep', () => {
     expect(decision.advanced).toBe(false);
   });
 
+  it("n'avance pas pendant un tour où un problème de cohérence est le sujet", () => {
+    const after = [premise({ id: 'p1', stepId: 's1', status: 'accepted' })];
+    const decision = decideStep({ ...base, coherenceIssueRaised: true, registryBefore: [], registryAfter: after });
+    expect(decision.advanced).toBe(false);
+  });
+
+  describe('déduction contestée sans motif', () => {
+    const contested = premise({ id: 'p1', stepId: 's1', status: 'rejected_justified', reason: 'r', inference: 'contested_unjustified' });
+
+    it("n'avance pas au tour où la contestation apparaît (le motif est demandé)", () => {
+      const before = [premise({ id: 'p1', stepId: 's1' })];
+      expect(decideStep({ ...base, registryBefore: before, registryAfter: [contested] }).advanced).toBe(false);
+    });
+
+    it("avance au tour suivant si aucun motif n'est venu", () => {
+      expect(decideStep({ ...base, registryBefore: [contested], registryAfter: [contested] }).advanced).toBe(true);
+    });
+  });
+
   it('termine la chaîne après la dernière étape', () => {
     const after = [premise({ id: 'p2', stepId: 's2', status: 'suspended' })];
     const decision = decideStep({ ...base, currentStepId: 's2', registryBefore: [], registryAfter: after });
@@ -256,6 +280,16 @@ describe('computeOutcome', () => {
     };
     expect(computeOutcome({ contradiction: false, stepMismatch: false, decision: stay, plan })).toBe('hidden_premise_raised');
     expect(computeOutcome({ contradiction: true, stepMismatch: false, decision: stay, plan })).toBe('contradiction_flagged');
+  });
+
+  it("place le problème de cohérence juste après la contradiction", () => {
+    const decision = { advanced: true, nextStepId: 's2', blocked: false };
+    expect(
+      computeOutcome({ contradiction: false, stepMismatch: true, decision, plan: empty, coherenceSubject: 'dependency_cycle' }),
+    ).toBe('dependency_cycle');
+    expect(
+      computeOutcome({ contradiction: true, stepMismatch: false, decision, plan: empty, coherenceSubject: 'dependency_cycle' }),
+    ).toBe('contradiction_flagged');
   });
 
   it('renvoie no_change quand rien ne bouge', () => {

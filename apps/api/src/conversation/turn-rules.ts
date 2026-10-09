@@ -1,4 +1,5 @@
 import type { ModuleMap, PremiseAuthor, PremiseKind, PremiseStatus } from '@app/shared';
+import type { InferenceStatus, IssueType } from '../coherence/detect-issues';
 import type { TurnOutput } from './turn-output.schema';
 
 // Règle générale : le modèle propose, le code tranche.
@@ -9,6 +10,7 @@ export interface RegistryPremise {
   author: PremiseAuthor;
   kind?: PremiseKind | null;
   status: PremiseStatus;
+  inference?: InferenceStatus;
   reason: string | null;
   parentId: string | null;
   stepId: string | null;
@@ -28,6 +30,8 @@ export interface PremiseCreate {
   status: PremiseStatus;
   reason: string | null;
   parentId: string | null;
+  // Références proposées par le modèle, résolues après la création
+  dependsOn?: string[];
 }
 
 export interface PremiseUpdate {
@@ -99,6 +103,7 @@ export function planPremiseChanges(
         status: proposal.status,
         reason: proposal.reason,
         parentId,
+        dependsOn: proposal.dependsOn,
       });
       continue;
     }
@@ -200,11 +205,20 @@ export function decideStep(params: {
   targetPremiseId: string | null;
   contradiction: boolean;
   hiddenPremiseRaised: boolean;
+  // Un problème de cohérence était le sujet du tour
+  coherenceIssueRaised?: boolean;
 }): StepDecision {
   const { map, currentStepId, registryBefore, registryAfter, targetPremiseId } = params;
   const stay: StepDecision = { advanced: false, nextStepId: currentStepId, blocked: false };
   // Une contradiction ou une prémisse cachée est le sujet du tour : l'étape attend
-  if (currentStepId === null || params.contradiction || params.hiddenPremiseRaised) return stay;
+  if (
+    currentStepId === null ||
+    params.contradiction ||
+    params.hiddenPremiseRaised ||
+    params.coherenceIssueRaised
+  ) {
+    return stay;
+  }
 
   const stepPremise = registryAfter.find((p) => p.stepId === currentStepId);
   if (!stepPremise || !FINAL_STATUSES.includes(stepPremise.status)) return stay;
@@ -213,6 +227,12 @@ export function decideStep(params: {
   if (stepPremise.status === 'rejected_unjustified') {
     const before = registryBefore.find((p) => p.id === stepPremise.id);
     if (before?.status !== 'rejected_unjustified') return stay;
+  }
+
+  // Déduction contestée sans motif : même délai d'un tour que pour un rejet non motivé
+  if (stepPremise.inference === 'contested_unjustified') {
+    const before = registryBefore.find((p) => p.id === stepPremise.id);
+    if (before?.inference !== 'contested_unjustified') return stay;
   }
 
   const pending = pendingDescendants(stepPremise.id, registryAfter);
@@ -245,6 +265,7 @@ export function raisesHiddenPremise(plan: PremisePlan): boolean {
 
 export type TurnOutcome =
   | 'contradiction_flagged'
+  | IssueType
   | 'hidden_premise_raised'
   | 'step_mismatch'
   | 'chain_finished'
@@ -258,9 +279,11 @@ export function computeOutcome(params: {
   stepMismatch: boolean;
   decision: StepDecision;
   plan: PremisePlan;
+  coherenceSubject?: IssueType | null;
 }): TurnOutcome {
   const { contradiction, decision, plan } = params;
   if (contradiction) return 'contradiction_flagged';
+  if (params.coherenceSubject) return params.coherenceSubject;
   if (raisesHiddenPremise(plan)) return 'hidden_premise_raised';
   if (params.stepMismatch) return 'step_mismatch';
   if (decision.advanced) return decision.nextStepId === null ? 'chain_finished' : 'step_advanced';

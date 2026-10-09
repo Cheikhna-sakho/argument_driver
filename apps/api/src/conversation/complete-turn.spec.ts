@@ -8,6 +8,8 @@ const validOutput = JSON.stringify({
   targetPremise: { id: null, text: 'Quelque chose existe.' },
   contradiction: null,
   retraction: null,
+  dependencyDecisions: [],
+  acknowledgedIssues: [],
   stepCompleted: false,
 });
 

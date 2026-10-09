@@ -6,7 +6,16 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import type { ConversationDto, TurnResponseDto } from '@app/shared';
+import type { CoherenceIssueDto, ConversationDto, Step, TurnResponseDto } from '@app/shared';
+import {
+  IssueRow,
+  openIssues,
+  planDependencyChanges,
+  planInferenceChanges,
+  reconcileIssues,
+  validateAcknowledgements,
+} from '../coherence/coherence-rules';
+import { DependencyEdge, detectIssues, InferenceStatus } from '../coherence/detect-issues';
 import type { Prisma } from '../generated/prisma/client';
 import { LLM_PROVIDER, LlmProvider, LlmResponseError } from '../llm/llm-provider';
 import { ModuleMapService } from '../module-map/module-map.service';
@@ -26,12 +35,23 @@ import {
 
 const conversationInclude = {
   messages: { orderBy: { createdAt: 'asc' } },
-  premises: { orderBy: { createdAt: 'asc' } },
+  premises: { orderBy: { createdAt: 'asc' }, include: { dependencies: true } },
+  coherenceIssues: { orderBy: { createdAt: 'asc' } },
 } satisfies Prisma.ConversationInclude;
 
 type ConversationWithRelations = Prisma.ConversationGetPayload<{
   include: typeof conversationInclude;
 }>;
+
+type Tx = Prisma.TransactionClient;
+
+// Prémisse lue en base : la déduction y est toujours renseignée
+type StoredPremise = RegistryPremise & { inference: InferenceStatus };
+
+const edgesOf = (c: ConversationWithRelations): DependencyEdge[] =>
+  c.premises.flatMap((p) =>
+    p.dependencies.map((d) => ({ premiseId: d.premiseId, baseId: d.baseId, status: d.status })),
+  );
 
 @Injectable()
 export class ConversationService {
@@ -47,16 +67,14 @@ export class ConversationService {
   async create(): Promise<ConversationDto> {
     const { map } = this.modules;
     const firstStep = map.steps[0];
-    const conversation = await this.prisma.conversation.create({
-      data: {
-        moduleId: map.id,
-        currentStepId: firstStep.id,
-        // La prémisse de l'étape est insérée par le code, pas par le modèle
-        premises: { create: { text: firstStep.premise, author: 'ai', stepId: firstStep.id } },
-      },
-      include: conversationInclude,
+    const conversation = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.conversation.create({
+        data: { moduleId: map.id, currentStepId: firstStep.id },
+      });
+      await this.insertStepPremise(tx, created.id, firstStep);
+      return created;
     });
-    return this.toDto(conversation);
+    return this.get(conversation.id);
   }
 
   async get(id: string): Promise<ConversationDto> {
@@ -65,28 +83,44 @@ export class ConversationService {
 
   async postMessage(id: string, content: string): Promise<TurnResponseDto> {
     const conversation = await this.load(id);
-    const registryBefore: RegistryPremise[] = conversation.premises;
+    const registryBefore: StoredPremise[] = conversation.premises;
+    const edgesBefore = edgesOf(conversation);
+    const issueRows: IssueRow[] = conversation.coherenceIssues;
     const { map } = this.modules;
 
-    // 1. Appel au modèle, AVANT toute écriture : en cas d'échec, rien n'est enregistré
+    // 1. Problèmes de cohérence au début du tour (décalage d'un tour assumé) : le premier est
+    //    le sujet prioritaire du message
+    const issuesBefore = openIssues(detectIssues(registryBefore, edgesBefore), issueRows);
+    const subject = issuesBefore[0] ?? null;
+
+    // 2. Appel au modèle, AVANT toute écriture : en cas d'échec, rien n'est enregistré
     const messages = buildTurnMessages({
       history: conversation.messages.map((m) => ({ role: m.role, content: m.content })),
-      stateBlock: buildStateBlock(map, conversation.currentStepId, registryBefore),
+      stateBlock: buildStateBlock(map, conversation.currentStepId, registryBefore, edgesBefore, issuesBefore),
       userText: content,
     });
     const turn = await this.callModel(messages);
     const { output } = turn;
 
-    // 2. Le code tranche sur les propositions du modèle
+    // 3. Le code tranche sur les propositions du modèle
     const plan = planPremiseChanges(
       registryBefore,
       output,
       map.steps.map((s) => s.premise),
     );
+    const registryIds = new Set(registryBefore.map((p) => p.id));
+    const inferencePlan = planInferenceChanges({
+      registry: registryBefore,
+      edges: edgesBefore,
+      proposals: output.premises
+        .filter((p) => p.id !== null && registryIds.has(p.id))
+        .map((p) => ({ id: p.id!, inference: p.inference, inferenceReason: p.inferenceReason })),
+    });
+    const acknowledgements = validateAcknowledgements(output.acknowledgedIssues, issueRows);
     const currentIndex = this.modules.stepIndex(conversation.currentStepId);
     const nextStepId = currentIndex >= 0 ? (map.steps[currentIndex + 1]?.id ?? null) : null;
 
-    // 3. Tout le tour en une transaction
+    // 4. Tout le tour en une transaction
     const result = await this.prisma.$transaction(async (tx) => {
       const locked = await tx.conversation.updateMany({
         where: { id, version: conversation.version },
@@ -103,7 +137,8 @@ export class ConversationService {
         data: { conversationId: id, role: 'assistant', content: output.message },
       });
 
-      const created: RegistryPremise[] = [];
+      // Prémisses
+      const created: StoredPremise[] = [];
       for (const c of plan.creates) {
         created.push(
           await tx.premise.create({
@@ -130,14 +165,53 @@ export class ConversationService {
           },
         });
       }
+      for (const u of inferencePlan.updates) {
+        await tx.premise.update({
+          where: { id: u.id },
+          data: { inference: u.inference, inferenceReason: u.inferenceReason },
+        });
+      }
 
       const updatesById = new Map(plan.updates.map((u) => [u.id, u]));
-      const registryAfter: RegistryPremise[] = [
+      const inferenceById = new Map(inferencePlan.updates.map((u) => [u.id, u]));
+      const registryAfter: StoredPremise[] = [
         ...registryBefore.map((p) => {
           const u = updatesById.get(p.id);
-          return u ? { ...p, status: u.status, reason: u.reason } : p;
+          const i = inferenceById.get(p.id);
+          return {
+            ...p,
+            ...(u ? { status: u.status, reason: u.reason } : {}),
+            ...(i ? { inference: i.inference } : {}),
+          };
         }),
         ...created,
+      ];
+
+      // Dépendances : proposées par le modèle, confirmées ou refusées par la personne
+      const dependencyPlan = planDependencyChanges({
+        registry: registryAfter,
+        edges: edgesBefore,
+        proposals: [
+          ...output.premises
+            .filter((p) => p.id !== null && registryIds.has(p.id))
+            .map((p) => ({ premiseId: p.id!, refs: p.dependsOn })),
+          ...plan.creates.map((c, i) => ({ premiseId: created[i].id, refs: c.dependsOn ?? [] })),
+        ],
+        decisions: output.dependencyDecisions,
+      });
+      await tx.premiseDependency.createMany({
+        data: dependencyPlan.creates.map((e) => ({ ...e, status: 'proposed' as const })),
+      });
+      for (const d of dependencyPlan.decisions) {
+        await tx.premiseDependency.update({
+          where: { premiseId_baseId: { premiseId: d.premiseId, baseId: d.baseId } },
+          data: { status: d.status },
+        });
+      }
+      const decided = new Map(dependencyPlan.decisions.map((d) => [`${d.premiseId}|${d.baseId}`, d.status]));
+      const edgesAfter: DependencyEdge[] = [
+        ...edgesBefore.map((e) => ({ ...e, status: decided.get(`${e.premiseId}|${e.baseId}`) ?? e.status })),
+        ...dependencyPlan.creates.map((e) => ({ ...e, status: 'proposed' as const })),
       ];
 
       // Cible : id connu, sinon une prémisse créée ce tour avec le même texte.
@@ -147,6 +221,8 @@ export class ConversationService {
         created.find((p) => p.text.trim() === output.targetPremise.text.trim())?.id ??
         null;
 
+      // Une dépendance proposée est soumise à la personne comme une prémisse cachée
+      const hiddenPremiseRaised = raisesHiddenPremise(plan) || dependencyPlan.creates.length > 0;
       const decision = decideStep({
         map,
         currentStepId: conversation.currentStepId,
@@ -154,8 +230,11 @@ export class ConversationService {
         registryAfter,
         targetPremiseId,
         contradiction: output.contradiction !== null,
-        hiddenPremiseRaised: raisesHiddenPremise(plan),
+        hiddenPremiseRaised,
+        coherenceIssueRaised: subject !== null,
       });
+      const registryFinal = [...registryAfter];
+      const edgesFinal = [...edgesAfter];
       if (decision.advanced) {
         await tx.conversation.update({
           where: { id },
@@ -163,12 +242,21 @@ export class ConversationService {
         });
         const nextStep = map.steps.find((s) => s.id === decision.nextStepId);
         if (nextStep) {
-          const stepPremise = await tx.premise.create({
-            data: { conversationId: id, text: nextStep.premise, author: 'ai', stepId: nextStep.id },
-          });
-          if (output.targetPremise.id === nextStep.id) targetPremiseId = stepPremise.id;
+          const inserted = await this.insertStepPremise(tx, id, nextStep, registryAfter);
+          registryFinal.push(inserted.premise);
+          edgesFinal.push(...inserted.edges);
+          if (output.targetPremise.id === nextStep.id) targetPremiseId = inserted.premise.id;
         }
       }
+
+      // Mémoire des problèmes de cohérence, recalculés sur l'état de fin de tour
+      const reconciliation = reconcileIssues({
+        rows: issueRows,
+        detected: detectIssues(registryFinal, edgesFinal),
+        acknowledged: acknowledgements.accepted,
+        subjectKey: subject?.key ?? null,
+      });
+      await this.applyReconciliation(tx, id, reconciliation);
 
       const stepMismatch = detectStepMismatch({
         nextStepId,
@@ -180,12 +268,13 @@ export class ConversationService {
         stepMismatch,
         decision,
         plan,
+        coherenceSubject: subject?.type ?? null,
       });
       await tx.turnLog.create({
         data: {
           conversationId: id,
           messageId: aiMessage.id,
-          recursionDepth: targetPremiseId ? depthOf(targetPremiseId, registryAfter) : 0,
+          recursionDepth: targetPremiseId ? depthOf(targetPremiseId, registryFinal) : 0,
           targetPremiseId,
           outcome,
           meta: {
@@ -203,6 +292,19 @@ export class ConversationService {
             contradiction: output.contradiction,
             retraction: output.retraction,
             rejectedProposals: plan.rejected,
+            coherence: {
+              injected: issuesBefore.map((i) => i.key),
+              subject: subject?.key ?? null,
+              dependencies: { created: dependencyPlan.creates, decisions: dependencyPlan.decisions },
+              inference: inferencePlan.updates,
+              acknowledged: acknowledgements.accepted,
+              reconciliation,
+              rejectedProposals: [
+                ...dependencyPlan.rejected,
+                ...inferencePlan.rejected,
+                ...acknowledgements.rejected,
+              ],
+            },
           } as unknown as Prisma.InputJsonValue,
         },
       });
@@ -218,6 +320,50 @@ export class ConversationService {
         targetPremiseId: result.targetPremiseId,
       },
     };
+  }
+
+  // Prémisse d'une étape, insérée par le code, avec ses arêtes de la carte (confirmées d'office)
+  private async insertStepPremise(tx: Tx, conversationId: string, step: Step, registry: RegistryPremise[] = []) {
+    const premise = await tx.premise.create({
+      data: { conversationId, text: step.premise, author: 'ai', stepId: step.id },
+    });
+    const bases = step.dependsOn
+      .map((stepId) => registry.find((p) => p.stepId === stepId)?.id)
+      .filter((baseId): baseId is string => !!baseId);
+    const edges = bases.map((baseId) => ({ premiseId: premise.id, baseId, status: 'confirmed' as const }));
+    await tx.premiseDependency.createMany({ data: edges });
+    return { premise, edges };
+  }
+
+  private async applyReconciliation(tx: Tx, conversationId: string, plan: ReturnType<typeof reconcileIssues>) {
+    const where = (key: string) => ({ conversationId_key: { conversationId, key } });
+    for (const issue of plan.create) {
+      await tx.coherenceIssue.create({
+        data: { conversationId, key: issue.key, type: issue.type, premiseIds: issue.premiseIds },
+      });
+    }
+    for (const issue of plan.refresh) {
+      await tx.coherenceIssue.update({ where: where(issue.key), data: { premiseIds: issue.premiseIds } });
+    }
+    for (const key of plan.reopen) {
+      await tx.coherenceIssue.update({ where: where(key), data: { status: 'open', resolvedAt: null } });
+    }
+    for (const key of plan.resolve) {
+      await tx.coherenceIssue.update({ where: where(key), data: { status: 'resolved', resolvedAt: new Date() } });
+    }
+    for (const key of plan.acknowledge) {
+      await tx.coherenceIssue.update({
+        where: where(key),
+        data: { status: 'acknowledged', acknowledgedAt: new Date() },
+      });
+    }
+    // Le sujet a pu être créé ce tour-ci (première détection) ou résolu : on ne compte que s'il existe
+    if (plan.raised) {
+      await tx.coherenceIssue.updateMany({
+        where: { conversationId, key: plan.raised },
+        data: { raisedCount: { increment: 1 } },
+      });
+    }
   }
 
   private async callModel(messages: Parameters<typeof buildTurnMessages>[0]['history']) {
@@ -271,7 +417,17 @@ export class ConversationService {
         parentId: p.parentId,
         stepId: p.stepId,
         retracted: p.retractedAt !== null,
+        dependsOn: p.dependencies.map((d) => ({ baseId: d.baseId, status: d.status })),
+        inference: p.inference,
+        inferenceReason: p.inferenceReason,
         createdAt: p.createdAt.toISOString(),
+      })),
+      coherenceIssues: c.coherenceIssues.map((i) => ({
+        key: i.key,
+        type: i.type as CoherenceIssueDto['type'],
+        premiseIds: i.premiseIds,
+        status: i.status,
+        raisedCount: i.raisedCount,
       })),
     };
   }

@@ -1,4 +1,6 @@
 import type { ModuleMap } from '@app/shared';
+import { ISSUE_DESCRIPTIONS } from '../coherence/coherence-rules';
+import type { DependencyEdge, DetectedIssue } from '../coherence/detect-issues';
 import type { LlmMessage } from '../llm/llm-provider';
 import type { RegistryPremise } from './turn-rules';
 
@@ -12,6 +14,8 @@ export function buildStateBlock(
   map: ModuleMap,
   currentStepId: string | null,
   registry: RegistryPremise[],
+  edges: DependencyEdge[] = [],
+  issues: DetectedIssue[] = [],
 ): string {
   const index = map.steps.findIndex((s) => s.id === currentStepId);
   const step = index >= 0 ? map.steps[index] : null;
@@ -26,7 +30,19 @@ export function buildStateBlock(
       raison: p.reason,
       parentId: p.parentId,
       etapeDeLaCarte: p.stepId,
+      dependDe: edges
+        .filter((e) => e.premiseId === p.id)
+        .map((e) => ({ base: e.baseId, statut: e.status })),
+      deduction: p.inference ?? 'unchallenged',
     })),
+    // Calculés par le système à partir du graphe : le premier est le sujet prioritaire
+    problemesDeCoherence: issues.map((i) => ({
+      cle: i.key,
+      type: i.type,
+      description: ISSUE_DESCRIPTIONS[i.type],
+      premisses: i.premiseIds,
+    })),
+    sujetPrioritaire: issues[0]?.key ?? null,
     etapeCourante: step
       ? {
           id: step.id,
