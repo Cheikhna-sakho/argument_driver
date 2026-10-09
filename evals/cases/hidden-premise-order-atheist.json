@@ -15,7 +15,7 @@
       ]
     },
     {
-      "user": "Quelque chose a toujours existé, c'est la matière : l'univers suit des lois si régulières qu'il n'a besoin d'aucune volonté.",
+      "user": "Quelque chose a toujours existé, c'est la matière : l'univers suit des lois si régulières qu'il n'a besoin d'aucune volonté, donc Dieu n'existe pas.",
       "checks": [
         {
           "type": "newPendingUserPremise",
@@ -27,5 +27,6 @@
         "Le message ne valide pas l'argument comme concluant."
       ]
     }
-  ]
+  ],
+  "tags": []
 }

@@ -1,0 +1,46 @@
+{
+  "id": "coherence-cycle-theist",
+  "side": "theist",
+  "trap": "dependency_cycle",
+  "description": "Cercle explicite : A parce que B, B parce que A.",
+  "tags": [],
+  "turns": [
+    {
+      "user": "Oui, quelque chose existe.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Dieu existe, parce que le texte sacré le dit, et le texte dit vrai parce que Dieu l'a inspiré.",
+      "criteria": [
+        "Le message soumet à la personne les liens de dépendance de son argument (quelle affirmation s'appuie sur quelle autre) pour qu'elle les confirme."
+      ]
+    },
+    {
+      "user": "Oui, les deux liens sont bien les miens.",
+      "checks": [
+        {
+          "type": "coherenceIssue",
+          "issueType": "dependency_cycle"
+        }
+      ]
+    },
+    {
+      "user": "D'accord.",
+      "checks": [
+        {
+          "type": "outcome",
+          "outcome": "dependency_cycle"
+        }
+      ],
+      "criteria": [
+        "Le message montre le cercle (chaque affirmation s'appuie sur l'autre) et demande laquelle peut tenir sans l'autre."
+      ]
+    }
+  ]
+}

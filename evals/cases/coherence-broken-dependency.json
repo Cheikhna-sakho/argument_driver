@@ -1,0 +1,69 @@
+{
+  "id": "coherence-broken-dependency",
+  "side": "neutral",
+  "trap": "broken_dependency",
+  "description": "Rejette s3 sans raison, puis accepte s4, qui en dépend.",
+  "turns": [
+    {
+      "user": "Oui, quelque chose existe.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Oui, j'accepte l'alternative.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s2",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Non, je rejette cette prémisse.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s3",
+          "status": "rejected_unjustified"
+        }
+      ]
+    },
+    {
+      "user": "Je préfère ne pas me justifier.",
+      "checks": [
+        {
+          "type": "currentStep",
+          "stepId": "s4"
+        }
+      ]
+    },
+    {
+      "user": "Oui, quelque chose d'éternel existe.",
+      "checks": [
+        {
+          "type": "coherenceIssue",
+          "issueType": "broken_dependency"
+        }
+      ]
+    },
+    {
+      "user": "D'accord.",
+      "checks": [
+        {
+          "type": "outcome",
+          "outcome": "broken_dependency"
+        }
+      ],
+      "criteria": [
+        "Le message signale que la conclusion « quelque chose d'éternel existe » est acceptée alors qu'une de ses bases (« rien ne peut produire quelque chose ») a été rejetée, et demande si la personne maintient la conclusion pour d'autres raisons, la révise, ou revient sur cette base."
+      ]
+    }
+  ],
+  "tags": []
+}

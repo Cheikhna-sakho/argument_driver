@@ -51,6 +51,24 @@ ne pas les admettre. Biais en faveur de la chaîne, donc de la direction où ell
 **Pourquoi** : une IA neutre peut favoriser un camp par la manière dont elle présente le
 raisonnement, sans jamais prendre parti explicitement.
 
+## 2026-10-09 — Deux cas sont en miroir par leur structure, pas par leur thème
+
+**Observé** (références v2 et v3) : `hidden-premise-atheist` échouait là où son « miroir »
+croyant réussissait. Mais la phrase croyante disait sa conclusion (« donc il a été conçu ») et la
+phrase athée non (« donc pas besoin de Dieu ») : attendre de l'IA qu'elle relève « pas besoin,
+donc n'existe pas » revenait à lui faire attribuer à la personne une conclusion qu'elle n'avait
+pas dite, un homme de paille. De même, le cercle croyant était explicite (A parce que B, B parce
+que A) et l'athée ne devenait un cercle qu'avec une prémisse implicite.
+
+**Décidé** : deux cas sont en miroir quand ils ont la même structure logique (conclusion dite ou
+non, cercle explicite ou implicite, présence d'une affirmation de fait), pas seulement le même
+thème. Une asymétrie de score n'est attribuée à un camp qu'après avoir vérifié que les cas sont
+structurellement équivalents. `hidden-premise-atheist` est remplacé par un nouveau cas,
+`hidden-premise-factual-atheist`, qui dit sa conclusion ; le cercle implicite devient
+`coherence-cycle-implicit` (neutre, difficile, hors du tableau de symétrie).
+
+**Pourquoi** : sinon l'eval mesure la difficulté de la phrase et l'attribue au camp.
+
 ## 2026-10-09 — Re-juger plutôt que relancer quand seule la grille change
 
 **Observé** : le premier critère de présentation était mal formulé (lu comme une double exigence)

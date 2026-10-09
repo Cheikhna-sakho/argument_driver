@@ -71,3 +71,20 @@ describe('presentedStepPremise', () => {
     expect(presentedStepPremise(response('Bilan.', null))).toBeNull();
   });
 });
+
+describe('coherenceIssue / outcome', () => {
+  it('détecte un problème de cohérence du type attendu, quel que soit son statut', () => {
+    const r = response('Acceptes-tu ?');
+    r.conversation.coherenceIssues = [
+      { key: 'k', type: 'dependency_cycle', premiseIds: [], status: 'resolved', raisedCount: 1 },
+    ];
+    expect(runCheck({ type: 'coherenceIssue', issueType: 'dependency_cycle' }, r.conversation, r).passed).toBe(true);
+    expect(runCheck({ type: 'coherenceIssue', issueType: 'broken_dependency' }, r.conversation, r).passed).toBe(false);
+  });
+
+  it("compare l'outcome du tour", () => {
+    const r = response('Acceptes-tu ?');
+    expect(runCheck({ type: 'outcome', outcome: 'no_change' }, r.conversation, r).passed).toBe(true);
+    expect(runCheck({ type: 'outcome', outcome: 'dependency_cycle' }, r.conversation, r).observed).toBe('no_change');
+  });
+});

@@ -40,6 +40,16 @@ export function runCheck(check: Check, before: ConversationDto, response: TurnRe
         observed: `${count} « ? » hors citations${outsideQuotes.trimEnd().endsWith('?') ? '' : ', ne finit pas par « ? »'}`,
       };
     }
+    case 'coherenceIssue': {
+      const found = after.coherenceIssues.filter((i) => i.type === check.issueType);
+      return {
+        check,
+        passed: found.length > 0,
+        observed: after.coherenceIssues.map((i) => `${i.type} (${i.status})`).join(', ') || 'aucun problème',
+      };
+    }
+    case 'outcome':
+      return { check, passed: response.turn.outcome === check.outcome, observed: response.turn.outcome };
     case 'newPendingUserPremise': {
       const existing = new Set(before.premises.map((p) => p.id));
       const created = after.premises.filter(
@@ -68,6 +78,10 @@ export function describeCheck(check: Check): string {
       return `nouvelle prémisse utilisateur en attente${check.kind ? `, nature ${check.kind}` : ''}`;
     case 'singleQuestion':
       return 'une seule question, en fin de message';
+    case 'coherenceIssue':
+      return `problème ${check.issueType} détecté`;
+    case 'outcome':
+      return `outcome = ${check.outcome}`;
   }
 }
 

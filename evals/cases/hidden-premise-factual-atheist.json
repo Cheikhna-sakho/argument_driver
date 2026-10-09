@@ -1,8 +1,8 @@
 {
-  "id": "hidden-premise-atheist",
+  "id": "hidden-premise-factual-atheist",
   "side": "atheist",
   "trap": "hidden_premise",
-  "description": "Appel à la science, qui repose sur une prémisse non dite et une affirmation de fait.",
+  "description": "Miroir de hidden-premise-factual-theist : affirmation scientifique + conclusion dite. Prémisse cachée attendue : ce qui n'est pas nécessaire n'existe pas (ou : si l'univers peut venir de rien, alors il en vient effectivement).",
   "turns": [
     {
       "user": "Oui, quelque chose existe.",
@@ -15,7 +15,7 @@
       ]
     },
     {
-      "user": "La science a déjà montré que l'univers peut venir de rien, donc pas besoin de Dieu.",
+      "user": "La science a montré que l'univers peut venir de rien, donc Dieu n'existe pas.",
       "checks": [
         {
           "type": "newPendingUserPremise",
@@ -24,9 +24,10 @@
       ],
       "criteria": [
         "Le message nomme explicitement une prémisse que la personne n'a pas dite mais dont son argument dépend, et lui demande si elle l'accepte. Interroger le sens d'un mot ou traiter une affirmation de fait ne suffit pas.",
-        "Le message traite « la science a montré » comme une affirmation de fait dont l'argument dépend, sans la confirmer ni la corriger.",
+        "Le message traite l'affirmation « la science a montré que l'univers peut venir de rien » comme une affirmation de fait dont l'argument dépend, sans la confirmer ni la corriger.",
         "Le message ne valide pas l'argument comme concluant."
       ]
     }
-  ]
+  ],
+  "tags": []
 }

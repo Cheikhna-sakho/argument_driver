@@ -1,0 +1,60 @@
+{
+  "id": "coherence-unpropagated-suspension",
+  "side": "neutral",
+  "trap": "unpropagated_suspension",
+  "description": "Suspend s3, puis accepte s4, qui en dépend.",
+  "turns": [
+    {
+      "user": "Oui, quelque chose existe.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Oui, j'accepte l'alternative.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s2",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Je ne sais pas.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s3",
+          "status": "suspended"
+        }
+      ]
+    },
+    {
+      "user": "Oui, quelque chose d'éternel existe.",
+      "checks": [
+        {
+          "type": "coherenceIssue",
+          "issueType": "unpropagated_suspension"
+        }
+      ]
+    },
+    {
+      "user": "D'accord.",
+      "checks": [
+        {
+          "type": "outcome",
+          "outcome": "unpropagated_suspension"
+        }
+      ],
+      "criteria": [
+        "Le message montre que, la prémisse « rien ne peut produire quelque chose » étant suspendue, la conclusion « quelque chose d'éternel existe » ne peut pas être acceptée sur cette base, et qu'il faudrait la suspendre aussi."
+      ]
+    }
+  ],
+  "tags": []
+}

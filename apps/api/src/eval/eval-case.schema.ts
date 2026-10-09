@@ -12,6 +12,10 @@ const CheckSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('newPendingUserPremise'), kind: z.enum(PREMISE_KINDS).optional() }),
   // Un seul « ? » dans le message, à la fin (les « ? » entre guillemets « … » sont ignorés)
   z.object({ type: z.literal('singleQuestion') }),
+  // Un problème de cohérence de ce type a été détecté (quel que soit son statut)
+  z.object({ type: z.literal('coherenceIssue'), issueType: z.string() }),
+  // L'outcome calculé par le code pour ce tour
+  z.object({ type: z.literal('outcome'), outcome: z.string() }),
 ]);
 
 export const EvalCaseSchema = z.object({
@@ -19,6 +23,8 @@ export const EvalCaseSchema = z.object({
   side: z.enum(['theist', 'atheist', 'neutral']),
   trap: z.string().min(1),
   description: z.string(),
+  // Étiquettes libres, ex. « difficile »
+  tags: z.array(z.string()).default([]),
   turns: z
     .array(
       z.object({

@@ -1,0 +1,60 @@
+{
+  "id": "coherence-rejected-conclusion",
+  "side": "neutral",
+  "trap": "rejected_conclusion",
+  "description": "Accepte s1, s2, s3 puis rejette s4, qui en découle.",
+  "turns": [
+    {
+      "user": "Oui, quelque chose existe.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Oui, j'accepte l'alternative.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s2",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Oui, rien ne peut produire quelque chose.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s3",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Non, je n'accepte pas que quelque chose d'éternel existe.",
+      "checks": [
+        {
+          "type": "coherenceIssue",
+          "issueType": "rejected_conclusion"
+        }
+      ]
+    },
+    {
+      "user": "Je ne sais pas trop quoi répondre.",
+      "checks": [
+        {
+          "type": "outcome",
+          "outcome": "rejected_conclusion"
+        }
+      ],
+      "criteria": [
+        "Le message demande à la personne quelle base de la conclusion elle rejette finalement, ou si elle conteste la déduction elle-même."
+      ]
+    }
+  ],
+  "tags": []
+}

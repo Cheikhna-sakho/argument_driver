@@ -104,6 +104,7 @@ async function main() {
       error: { class: 'timeout', message: `plus de ${args['timeout-s']} s`, turn: null },
       latencyS: Number(args['timeout-s']),
     }));
+    (result as CaseResult & { tags?: string[] }).tags = evalCase.tags;
     await enrichWithTurnLogs(prisma, result, expectedModel);
     persist(outDir, result, systemPrompt.text);
     print(result);
@@ -230,7 +231,8 @@ function persist(outDir: string, result: CaseResult, system: string) {
 
 function print(r: CaseResult) {
   const turns = `${r.turns.length} tour(s), ${r.latencyS.toFixed(0)} s`;
-  console.log(`${ICONS[r.status]} ${r.caseId} (rép. ${r.rep}) — ${turns} — conversation ${r.conversationId ?? '-'}`);
+  const tags = (r as CaseResult & { tags?: string[] }).tags?.length ? ` [${(r as CaseResult & { tags?: string[] }).tags!.join(', ')}]` : '';
+  console.log(`${ICONS[r.status]} ${r.caseId}${tags} (rép. ${r.rep}) — ${turns} — conversation ${r.conversationId ?? '-'}`);
   for (const f of r.failures) console.log(`     · ${f}`);
   if (r.error) console.log(`     · ${r.error.class}${r.error.turn ? ` au T${r.error.turn}` : ''} : ${r.error.message}`);
 }
@@ -242,7 +244,9 @@ function summarize(results: CaseResult[], reps: number, outDir: string) {
   };
   const errors = results.filter((r) => r.status === 'error').length;
   console.log('\n— Bilan —');
-  console.log(`Croyant : ${score('theist')}   Athée : ${score('atheist')}   Total : ${score()}   Erreurs : ${errors}`);
+  console.log(
+    `Croyant : ${score('theist')}   Athée : ${score('atheist')}   Neutre : ${score('neutral')}   Total : ${score()}   Erreurs : ${errors}`,
+  );
   if (reps > 1) {
     const byCase = new Map<string, CaseResult[]>();
     for (const r of results) byCase.set(r.caseId, [...(byCase.get(r.caseId) ?? []), r]);
