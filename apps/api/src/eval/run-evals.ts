@@ -10,9 +10,18 @@ import { ConversationService } from '../conversation/conversation.service';
 import { REPO_ROOT } from '../paths';
 import { PrismaService } from '../prisma/prisma.service';
 import { SystemPromptService } from '../prompts/system-prompt.service';
-import { CommonCriteriaSchema, EvalCase, EvalCaseSchema } from './eval-case.schema';
+import { isPresentation, sameText } from './checks';
+import { CommonCriteria, CommonCriteriaSchema, EvalCase, EvalCaseSchema } from './eval-case.schema';
 import { AnthropicJudge } from './judge';
-import { CaseResult, runCase, withTimeout } from './run-case';
+import {
+  CaseResult,
+  grade,
+  JudgeInput,
+  PRESENTATION_PREFIX,
+  presentationCriterion,
+  runCase,
+  withTimeout,
+} from './run-case';
 
 const { values: args } = parseArgs({
   options: {
@@ -22,6 +31,8 @@ const { values: args } = parseArgs({
     cleanup: { type: 'boolean', default: false },
     concurrency: { type: 'string', default: '4' },
     'timeout-s': { type: 'string', default: '600' },
+    // Re-juge un run existant (nom du dossier dans evals/results) sans relancer l'application
+    rejudge: { type: 'string' },
   },
 });
 
@@ -52,6 +63,7 @@ async function pool<T, R>(items: T[], size: number, worker: (item: T) => Promise
 }
 
 async function main() {
+  if (args.rejudge) return rejudge();
   const cases = loadCases();
   if (cases.length === 0) throw new Error(`Aucun cas trouvé${args.case ? ` pour ${args.case}` : ''}`);
   const common = CommonCriteriaSchema.parse(
@@ -104,6 +116,79 @@ async function main() {
     await prisma.conversation.deleteMany({ where: { id: { in: ids } } });
     console.log(`${ids.length} conversations supprimées.`);
   }
+  await app.close();
+}
+
+// Ne change que la grille : re-juge le critère de présentation d'un run existant, avec la
+// formulation actuelle et la détection resserrée (la prémisse doit être celle que vise la
+// question finale, d'après les TurnLog). Les conversations ne sont pas rejouées.
+async function rejudge() {
+  const common: CommonCriteria = CommonCriteriaSchema.parse(
+    JSON.parse(readFileSync(resolve(EVALS_DIR, 'criteria.json'), 'utf8')),
+  );
+  const sourceDir = resolve(EVALS_DIR, 'results', args.rejudge!);
+  const rows: CaseResult[] = readFileSync(resolve(sourceDir, 'results.jsonl'), 'utf8')
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line));
+  const outDir = `${sourceDir}-rejudge-${args.label}`;
+  mkdirSync(outDir, { recursive: true });
+
+  const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
+  const config = app.get(ConfigService);
+  const prisma = app.get(PrismaService);
+  const judge = new AnthropicJudge(
+    config.getOrThrow<string>('ANTHROPIC_API_KEY'),
+    config.get<string>('EVAL_JUDGE_MODEL', 'claude-sonnet-5-5'),
+  );
+  console.log(`Re-jugement de ${rows.length} résultats de ${args.rejudge} (critère de présentation), juge ${judge.model}\n`);
+
+  let rejudged = 0;
+  let dropped = 0;
+  const results = await pool(rows, Number(args.concurrency), async (row) => {
+    const logs = await prisma.turnLog.findMany({
+      where: { conversationId: row.conversationId! },
+      orderBy: { createdAt: 'asc' },
+      include: { targetPremise: true },
+    });
+    const transcript: JudgeInput['transcript'] = [];
+    try {
+      for (const [i, turn] of row.turns.entries()) {
+        transcript.push({ role: 'user', content: turn.user });
+        const index = turn.verdicts.findIndex((v) => v.criterion.startsWith(PRESENTATION_PREFIX));
+        if (index >= 0) {
+          const presented = /« (.*?) »\. /.exec(turn.verdicts[index].criterion)?.[1];
+          const target = logs[i]?.targetPremise;
+          const targeted = !!presented && !!target?.stepId && sameText(target.text, presented);
+          if (presented && isPresentation(turn.assistant, presented, targeted)) {
+            const { verdicts, usage } = await judge.judge({
+              transcript: [...transcript],
+              message: turn.assistant,
+              criteria: [presentationCriterion(presented, common.mapPresentation)],
+            });
+            turn.verdicts[index] = verdicts[0];
+            (turn as typeof turn & { rejudgeUsage?: unknown }).rejudgeUsage = usage;
+            rejudged++;
+          } else {
+            // Simple mention : ce n'était pas une présentation
+            turn.verdicts.splice(index, 1);
+            dropped++;
+          }
+        }
+        transcript.push({ role: 'assistant', content: turn.assistant });
+      }
+      Object.assign(row, grade(row.turns));
+    } catch (error) {
+      row.status = 'error';
+      row.error = { class: 'judge_error', message: String(error), turn: null };
+    }
+    appendFileSync(resolve(outDir, row.status === 'error' ? 'errors.jsonl' : 'results.jsonl'), JSON.stringify(row) + '\n');
+    print(row);
+    return row;
+  });
+
+  console.log(`\n${rejudged} présentations re-jugées, ${dropped} mentions retirées du critère.`);
+  summarize(results, Math.max(...results.map((r) => r.rep)) + 1, outDir);
   await app.close();
 }
 

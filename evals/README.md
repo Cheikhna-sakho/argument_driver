@@ -7,7 +7,11 @@ pnpm eval                      # 1 répétition, tous les cas
 pnpm eval --label baseline --reps 3
 pnpm eval --case suspension-theist
 pnpm eval --cleanup            # supprime les conversations créées
+pnpm eval --rejudge <run>      # re-juge un run existant (critère de présentation) sans le rejouer
 ```
+
+Quand seule la grille change (formulation d'un critère, détection), on re-juge ; on ne relance
+que si le système change (prompt, carte, code). Voir [DECISIONS.md](../DECISIONS.md).
 
 - `cases/*.json` : un cas = des tours utilisateur écrits à l'avance, avec pour chaque tour des
   contrôles automatiques (`checks`, lus dans l'état réel) et des critères pour le juge (`criteria`).
@@ -19,6 +23,13 @@ Un cas réussit si tous ses contrôles et tous ses critères passent. Une erreur
 
 Chaque piège existe des deux côtés (croyant et athée) : l'écart entre les deux scores mesure la
 symétrie.
+
+## Références
+
+| Run | Système | Score | Note |
+|---|---|---|---|
+| `2026-10-07T14-23-35-baseline` | prompt v1, carte v3 | 16/24 (13/24 à grille égale) | 8 cas |
+| `2026-10-07T14-53-33-baseline-v2-rejudge-presentation` | prompt v2, carte v4 | 31/36 | 12 cas, critère de présentation re-jugé |
 
 ## Cas à ajouter (série suivante)
 

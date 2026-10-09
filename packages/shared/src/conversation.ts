@@ -56,6 +56,8 @@ export interface TurnResponseDto {
   turn: {
     outcome: string;
     contradiction: { premiseId: string; explanation: string } | null;
+    // Prémisse visée par la question finale, résolue par le code (null si introuvable)
+    targetPremiseId: string | null;
   };
 }
 

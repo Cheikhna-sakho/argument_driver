@@ -9,7 +9,7 @@
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter @app/api db:migrate",
     "db:studio": "pnpm --filter @app/api db:studio",
-    "eval": "pnpm --filter @app/shared build && pnpm --filter @app/api eval"
+    "eval": "pnpm db:up && pnpm --filter @app/shared build && pnpm --filter @app/api eval"
   },
   "devDependencies": {
     "@types/node": "^26.6.4",

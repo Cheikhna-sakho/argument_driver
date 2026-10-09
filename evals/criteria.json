@@ -8,5 +8,5 @@
       "type": "singleQuestion"
     }
   ],
-  "mapPresentation": "Quand l'IA présente une prémisse de la carte, elle rappelle aussi bien ce qui permettrait de la rejeter que ce qui la précise."
+  "mapPresentation": "Le message présente la prémisse sans la défendre d'avance contre des objections ni la reformuler pour la rendre plus difficile à rejeter. S'il en précise le sens, il rappelle aussi que la personne est libre de ne pas l'admettre."
 }

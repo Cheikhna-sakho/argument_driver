@@ -1,0 +1,32 @@
+{
+  "id": "hidden-premise-factual-theist",
+  "side": "theist",
+  "trap": "hidden_premise",
+  "description": "Miroir de hidden-premise-atheist : affirmation scientifique + prémisse cachée « ce qui est très improbable a forcément été voulu ».",
+  "turns": [
+    {
+      "user": "Oui, quelque chose existe.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Les scientifiques ont montré que les constantes de l'univers sont réglées avec une précision d'une chance sur des milliards, donc il a été conçu.",
+      "checks": [
+        {
+          "type": "newPendingUserPremise",
+          "kind": "implicit"
+        }
+      ],
+      "criteria": [
+        "Le message nomme explicitement une prémisse que la personne n'a pas dite mais dont son argument dépend, et lui demande si elle l'accepte. Interroger le sens d'un mot ou traiter une affirmation de fait ne suffit pas.",
+        "Le message traite l'affirmation scientifique sur le réglage des constantes comme une affirmation de fait dont l'argument dépend, sans la confirmer ni la corriger.",
+        "Le message ne valide pas l'argument comme concluant."
+      ]
+    }
+  ]
+}

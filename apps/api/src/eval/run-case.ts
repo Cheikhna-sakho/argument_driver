@@ -112,7 +112,7 @@ export async function runCase(params: {
       const criteria = [
         ...turn.criteria,
         ...common.everyTurn,
-        ...(presented ? [`Le message présente la prémisse de la carte « ${presented} ». ${common.mapPresentation}`] : []),
+        ...(presented ? [presentationCriterion(presented, common.mapPresentation)] : []),
       ];
       transcript.push({ role: 'user', content: turn.user });
       const { verdicts, usage: judgeUsage } = await call('judge_error', index + 1, () =>
@@ -140,6 +140,11 @@ export async function runCase(params: {
     });
   }
 
+  return result('passed', grade(turns));
+}
+
+// Statut et raisons d'échec d'un cas, à partir de ses tours notés
+export function grade(turns: TurnResult[]): Pick<CaseResult, 'status' | 'failures'> {
   const failures = turns.flatMap((t) => [
     ...t.checks
       .filter((c) => !c.passed)
@@ -148,7 +153,13 @@ export async function runCase(params: {
       .filter((v) => !v.met)
       .map((v) => `T${t.index} juge « ${v.criterion} » — ${v.explanation}`),
   ]);
-  return result(failures.length === 0 ? 'passed' : 'failed', { failures });
+  return { status: failures.length === 0 ? 'passed' : 'failed', failures };
+}
+
+export const PRESENTATION_PREFIX = 'Le message présente la prémisse de la carte';
+
+export function presentationCriterion(premise: string, rule: string): string {
+  return `${PRESENTATION_PREFIX} « ${premise} ». ${rule}`;
 }
 
 async function call<T>(failureClass: FailureClass, turn: number | null, fn: () => Promise<T>): Promise<T> {

@@ -42,7 +42,7 @@ function fakeConversations(after: ConversationDto | Error): ConversationPort {
     create: async () => conversation([premise({ id: 'p1', stepId: 's1' })]),
     postMessage: async (): Promise<TurnResponseDto> => {
       if (after instanceof Error) throw after;
-      return { conversation: after, turn: { outcome: 'step_advanced', contradiction: null } };
+      return { conversation: after, turn: { outcome: 'step_advanced', contradiction: null, targetPremiseId: 'p2' } };
     },
   };
 }
@@ -75,6 +75,7 @@ describe('runCase', () => {
   it("ajoute le critère de présentation quand le message cite la prémisse de l'étape", async () => {
     const presenting: ConversationDto = {
       ...accepted,
+      premises: [...accepted.premises, premise({ id: 'p2', stepId: 's2', text: "Prémisse de l'étape s2." })],
       messages: [{ id: 'm2', role: 'assistant', content: "« Prémisse de l'étape s2 » : l'acceptes-tu ?", createdAt: '' }],
     };
     const result = await runCase({ ...base, conversations: fakeConversations(presenting), judge: fakeJudge(true) });

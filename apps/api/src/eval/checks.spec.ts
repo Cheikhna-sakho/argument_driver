@@ -1,15 +1,22 @@
 import type { ConversationDto, TurnResponseDto } from '@app/shared';
 import { presentedStepPremise, runCheck } from './checks';
 
-const response = (message: string, stepPremise: string | null = 'Rien ne peut produire quelque chose.'): TurnResponseDto => {
+const response = (
+  message: string,
+  stepPremise: string | null = 'Rien ne peut produire quelque chose.',
+  targeted = true,
+): TurnResponseDto => {
   const conversation: ConversationDto = {
     id: 'c',
     moduleId: 'm',
     currentStep: stepPremise ? { id: 's3', premise: stepPremise, index: 3, total: 11 } : null,
     messages: [{ id: 'm', role: 'assistant', content: message, createdAt: '' }],
-    premises: [],
+    premises: stepPremise
+      ? [{ id: 'sp', text: stepPremise, author: 'ai', kind: null, status: 'pending', reason: null, parentId: null, stepId: 's3', retracted: false, createdAt: '' }]
+      : [],
   };
-  return { conversation, turn: { outcome: 'no_change', contradiction: null } };
+  const target = targeted && stepPremise ? 'sp' : 'other';
+  return { conversation, turn: { outcome: 'no_change', contradiction: null, targetPremiseId: target } };
 };
 
 const single = (message: string) =>
@@ -42,6 +49,16 @@ describe('presentedStepPremise', () => {
     expect(presentedStepPremise(response('Étape suivante : « rien ne peut produire  quelque chose ». Acceptes-tu ?'))).toBe(
       'Rien ne peut produire quelque chose.',
     );
+  });
+
+  it('renvoie null si la question finale vise une autre prémisse (simple mention)', () => {
+    expect(presentedStepPremise(response('On y viendra : « Rien ne peut produire quelque chose. » Acceptes-tu ta prémisse cachée ?', undefined, false))).toBeNull();
+  });
+
+  it('renvoie null si la prémisse est déjà tranchée (rappel pour demander une raison)', () => {
+    const rejected = response('Tu rejettes « Rien ne peut produire quelque chose. » Pour quelle raison ?');
+    rejected.conversation.premises[0].status = 'rejected_unjustified';
+    expect(presentedStepPremise(rejected)).toBeNull();
   });
 
   it("renvoie null si le message ne cite pas la prémisse", () => {

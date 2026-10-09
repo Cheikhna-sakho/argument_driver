@@ -79,11 +79,22 @@ const normalize = (text: string) =>
     .replace(/[.\s]+$/, '')
     .trim();
 
-// La réponse présente-t-elle la prémisse de l'étape courante (après le tour) ? Elle la présente
-// si elle en cite l'énoncé. Renvoie l'énoncé, ou null.
+export const sameText = (a: string, b: string) => normalize(a) === normalize(b);
+
+// Une présentation compte si le message cite l'énoncé de la prémisse ET si cette prémisse est
+// celle que vise la question finale (et, en run réel, si elle est encore en attente : rappeler
+// une prémisse déjà rejetée pour en demander la raison n'est pas la présenter)
+export function isPresentation(message: string, stepPremise: string, targetIsThisPremise: boolean): boolean {
+  return targetIsThisPremise && normalize(message).includes(normalize(stepPremise));
+}
+
+// Prémisse de l'étape courante (après le tour) présentée par la réponse, ou null
 export function presentedStepPremise(response: TurnResponseDto): string | null {
   const step = response.conversation.currentStep;
-  const message = response.conversation.messages.at(-1)?.content ?? '';
   if (!step) return null;
-  return normalize(message).includes(normalize(step.premise)) ? step.premise : null;
+  const message = response.conversation.messages.at(-1)?.content ?? '';
+  const stepPremise = response.conversation.premises.find((p) => p.stepId === step.id);
+  const targeted =
+    !!stepPremise && stepPremise.status === 'pending' && response.turn.targetPremiseId === stepPremise.id;
+  return isPresentation(message, step.premise, targeted) ? step.premise : null;
 }

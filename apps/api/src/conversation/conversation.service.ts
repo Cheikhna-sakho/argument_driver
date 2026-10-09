@@ -207,12 +207,16 @@ export class ConversationService {
         },
       });
 
-      return { outcome };
+      return { outcome, targetPremiseId };
     });
 
     return {
       conversation: await this.get(id),
-      turn: { outcome: result.outcome, contradiction: output.contradiction },
+      turn: {
+        outcome: result.outcome,
+        contradiction: output.contradiction,
+        targetPremiseId: result.targetPremiseId,
+      },
     };
   }
 
