@@ -3,6 +3,7 @@
 import type { ConversationDto, TurnResponseDto } from '@app/shared';
 import Link from 'next/link';
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from 'react';
+import { CoherenceReport } from '../../../components/coherence-report';
 import { Registry } from '../../../components/registry';
 import { api, ApiError } from '../../../lib/api';
 import { changedPremiseIds } from '../../../lib/premises';
@@ -169,11 +170,15 @@ export function ConversationView({ id }: { id: string }) {
         </form>
       </section>
 
-      <Registry
-        premises={conversation.premises}
-        changedIds={changedIds}
-        currentStepId={step?.id ?? null}
-      />
+      <aside className="side">
+        {conversation.report && <CoherenceReport report={conversation.report} premises={conversation.premises} />}
+        <Registry
+          premises={conversation.premises}
+          changedIds={changedIds}
+          currentStepId={step?.id ?? null}
+          issues={conversation.coherenceIssues}
+        />
+      </aside>
     </main>
   );
 }

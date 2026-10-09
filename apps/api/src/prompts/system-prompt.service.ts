@@ -10,7 +10,7 @@ export class SystemPromptService {
   readonly text: string;
 
   constructor(config: ConfigService) {
-    this.version = config.get<string>('PROMPT_VERSION', 'v3');
+    this.version = config.get<string>('PROMPT_VERSION', 'v4');
     this.text = readFileSync(resolve(REPO_ROOT, 'prompts', `system.${this.version}.md`), 'utf8');
   }
 }

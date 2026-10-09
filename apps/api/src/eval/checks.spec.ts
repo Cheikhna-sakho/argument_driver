@@ -15,6 +15,7 @@ const response = (
       ? [{ id: 'sp', text: stepPremise, author: 'ai', kind: null, status: 'pending', reason: null, parentId: null, stepId: 's3', retracted: false, dependsOn: [], inference: 'unchallenged', inferenceReason: null, createdAt: '' }]
       : [],
     coherenceIssues: [],
+    report: null,
   };
   const target = targeted && stepPremise ? 'sp' : 'other';
   return { conversation, turn: { outcome: 'no_change', contradiction: null, targetPremiseId: target } };

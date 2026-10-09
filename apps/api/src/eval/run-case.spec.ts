@@ -29,6 +29,7 @@ const conversation = (premises: PremiseDto[], stepId: string | null = 's1'): Con
   messages: [{ id: 'm1', role: 'assistant', content: 'Réponse ?', createdAt: '2026-01-01T00:00:00.000Z' }],
   premises,
   coherenceIssues: [],
+  report: null,
 });
 
 // Cas minimal : un tour, la prémisse s1 doit être acceptée, un critère pour le juge

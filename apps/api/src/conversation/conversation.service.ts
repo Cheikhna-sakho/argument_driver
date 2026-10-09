@@ -16,6 +16,7 @@ import {
   validateAcknowledgements,
 } from '../coherence/coherence-rules';
 import { DependencyEdge, detectIssues, InferenceStatus } from '../coherence/detect-issues';
+import { buildCoherenceReport } from '../coherence/report';
 import type { Prisma } from '../generated/prisma/client';
 import { LLM_PROVIDER, LlmProvider, LlmResponseError } from '../llm/llm-provider';
 import { ModuleMapService } from '../module-map/module-map.service';
@@ -96,7 +97,15 @@ export class ConversationService {
     // 2. Appel au modèle, AVANT toute écriture : en cas d'échec, rien n'est enregistré
     const messages = buildTurnMessages({
       history: conversation.messages.map((m) => ({ role: m.role, content: m.content })),
-      stateBlock: buildStateBlock(map, conversation.currentStepId, registryBefore, edgesBefore, issuesBefore),
+      stateBlock: buildStateBlock(
+        map,
+        conversation.currentStepId,
+        registryBefore,
+        edgesBefore,
+        issuesBefore,
+        // Chaîne terminée : le bilan calculé par le code est transmis au modèle
+        conversation.currentStepId === null ? this.toDto(conversation).report : null,
+      ),
       userText: content,
     });
     const turn = await this.callModel(messages);
@@ -395,6 +404,28 @@ export class ConversationService {
   private toDto(c: ConversationWithRelations): ConversationDto {
     const index = this.modules.stepIndex(c.currentStepId);
     const step = index >= 0 ? this.modules.map.steps[index] : null;
+    const premises: ConversationDto['premises'] = c.premises.map((p) => ({
+      id: p.id,
+      text: p.text,
+      author: p.author,
+      kind: p.kind,
+      status: p.status,
+      reason: p.reason,
+      parentId: p.parentId,
+      stepId: p.stepId,
+      retracted: p.retractedAt !== null,
+      dependsOn: p.dependencies.map((d) => ({ baseId: d.baseId, status: d.status })),
+      inference: p.inference,
+      inferenceReason: p.inferenceReason,
+      createdAt: p.createdAt.toISOString(),
+    }));
+    const coherenceIssues: ConversationDto['coherenceIssues'] = c.coherenceIssues.map((i) => ({
+      key: i.key,
+      type: i.type as CoherenceIssueDto['type'],
+      premiseIds: i.premiseIds,
+      status: i.status,
+      raisedCount: i.raisedCount,
+    }));
     return {
       id: c.id,
       moduleId: c.moduleId,
@@ -407,28 +438,9 @@ export class ConversationService {
         content: m.content,
         createdAt: m.createdAt.toISOString(),
       })),
-      premises: c.premises.map((p) => ({
-        id: p.id,
-        text: p.text,
-        author: p.author,
-        kind: p.kind,
-        status: p.status,
-        reason: p.reason,
-        parentId: p.parentId,
-        stepId: p.stepId,
-        retracted: p.retractedAt !== null,
-        dependsOn: p.dependencies.map((d) => ({ baseId: d.baseId, status: d.status })),
-        inference: p.inference,
-        inferenceReason: p.inferenceReason,
-        createdAt: p.createdAt.toISOString(),
-      })),
-      coherenceIssues: c.coherenceIssues.map((i) => ({
-        key: i.key,
-        type: i.type as CoherenceIssueDto['type'],
-        premiseIds: i.premiseIds,
-        status: i.status,
-        raisedCount: i.raisedCount,
-      })),
+      premises,
+      coherenceIssues,
+      report: c.currentStepId === null ? buildCoherenceReport(premises, coherenceIssues) : null,
     };
   }
 }

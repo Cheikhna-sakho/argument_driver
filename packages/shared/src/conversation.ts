@@ -57,6 +57,21 @@ export interface CurrentStepDto {
   total: number;
 }
 
+// Bilan de cohérence, calculé par le code en fin de chaîne. Cohérent ne veut pas dire vrai :
+// il dit si les positions tiennent ensemble, pas si elles sont vraies.
+export interface CoherenceReportDto {
+  accepted: string[];
+  rejectedJustified: string[];
+  rejectedUnjustified: string[];
+  suspended: string[];
+  retracted: string[];
+  contestedInferences: { premiseId: string; justified: boolean; reason: string | null }[];
+  // Incohérences que la personne maintient sciemment
+  acknowledgedIssues: CoherenceIssueDto[];
+  resolvedIssues: CoherenceIssueDto[];
+  openIssues: CoherenceIssueDto[];
+}
+
 export interface ConversationDto {
   id: string;
   moduleId: string;
@@ -65,6 +80,8 @@ export interface ConversationDto {
   messages: MessageDto[];
   premises: PremiseDto[];
   coherenceIssues: CoherenceIssueDto[];
+  // Présent seulement quand la chaîne est terminée
+  report: CoherenceReportDto | null;
 }
 
 export interface TurnResponseDto {

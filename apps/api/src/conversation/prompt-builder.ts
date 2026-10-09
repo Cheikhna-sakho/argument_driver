@@ -1,4 +1,4 @@
-import type { ModuleMap } from '@app/shared';
+import type { CoherenceReportDto, ModuleMap } from '@app/shared';
 import { ISSUE_DESCRIPTIONS } from '../coherence/coherence-rules';
 import type { DependencyEdge, DetectedIssue } from '../coherence/detect-issues';
 import type { LlmMessage } from '../llm/llm-provider';
@@ -16,6 +16,7 @@ export function buildStateBlock(
   registry: RegistryPremise[],
   edges: DependencyEdge[] = [],
   issues: DetectedIssue[] = [],
+  report: CoherenceReportDto | null = null,
 ): string {
   const index = map.steps.findIndex((s) => s.id === currentStepId);
   const step = index >= 0 ? map.steps[index] : null;
@@ -54,6 +55,8 @@ export function buildStateBlock(
     // Pour enchaîner dans le même message si la prémisse en cours reçoit un statut final
     etapeSuivante: next ? { id: next.id, premisse: next.premise } : null,
     chaineTerminee: step === null,
+    // Bilan de cohérence calculé par le système, une fois la chaîne terminée
+    bilan: report,
   };
   return JSON.stringify(state, null, 2);
 }
