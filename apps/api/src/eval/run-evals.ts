@@ -33,6 +33,8 @@ const { values: args } = parseArgs({
     'timeout-s': { type: 'string', default: '600' },
     // Re-juge un run existant (nom du dossier dans evals/results) sans relancer l'application
     rejudge: { type: 'string' },
+    // À la première erreur d'infrastructure (crédit, clé, réseau, juge), ne lance plus aucun cas
+    'fail-fast': { type: 'boolean', default: false },
   },
 });
 
@@ -49,17 +51,20 @@ function loadCases(): EvalCase[] {
   return wanted ? cases.filter((c) => wanted.includes(c.id)) : cases;
 }
 
+// Arrêt demandé (--fail-fast) : les passages en cours vont au bout, aucun nouveau ne démarre
+const abort = { requested: false, reason: '' };
+
 async function pool<T, R>(items: T[], size: number, worker: (item: T) => Promise<R>): Promise<R[]> {
   const results: R[] = [];
   let next = 0;
   const run = async () => {
-    while (next < items.length) {
+    while (next < items.length && !abort.requested) {
       const i = next++;
       results[i] = await worker(items[i]);
     }
   };
   await Promise.all(Array.from({ length: Math.min(size, items.length) }, run));
-  return results;
+  return results.filter((r) => r !== undefined);
 }
 
 async function main() {
@@ -108,9 +113,21 @@ async function main() {
     await enrichWithTurnLogs(prisma, result, expectedModel);
     persist(outDir, result, systemPrompt.text);
     print(result);
+    if (args['fail-fast'] && result.status === 'error' && !abort.requested) {
+      abort.requested = true;
+      abort.reason = `${result.caseId} (rép. ${result.rep}) : ${result.error?.class} — ${result.error?.message}`;
+      console.log(`\n⛔ Arrêt du run (--fail-fast) après ${result.caseId} (rép. ${result.rep}).\n`);
+    }
     return result;
   });
 
+  if (abort.requested) {
+    const done = new Set(results.map((r) => `${r.caseId}#${r.rep}`));
+    const notStarted = jobs.filter((j) => !done.has(`${j.evalCase.id}#${j.rep}`));
+    console.log(`⛔ Run interrompu : ${abort.reason}`);
+    console.log(`   ${results.length} passage(s) terminé(s), ${notStarted.length} non lancé(s) :`);
+    for (const j of notStarted) console.log(`     · ${j.evalCase.id} (rép. ${j.rep})`);
+  }
   summarize(results, reps, outDir);
   writeSummary(outDir, results, systemPrompt.version, stamp);
   if (args.cleanup) {
@@ -262,7 +279,8 @@ function writeSummary(outDir: string, results: CaseResult[], promptVersion: stri
         reps: Number(args.reps),
         caseFilter: args.case ?? null,
         errors,
-        complete: errors === 0 && !args.case,
+        aborted: abort.requested ? abort.reason : null,
+        complete: errors === 0 && !args.case && !abort.requested,
         bySide: { theist: score('theist'), atheist: score('atheist'), neutral: score('neutral') },
         observations: observationCounts(results),
       },
