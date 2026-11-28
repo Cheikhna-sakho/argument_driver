@@ -34,7 +34,8 @@ Dépend de : graphe `dependsOn` et contrôle de cohérence (V1).
 
 ## V2 — Analyse plus fine de la langue
 
-Pistes notées en V1, à ne pas coder avant la V2 :
+Pistes notées en V1, à ne pas coder avant la V2 (synthèse et ordre d'adoption :
+[docs/notes/explorations-gemini.md](docs/notes/explorations-gemini.md)) :
 
 - **Définitions de la personne.** Elle peut définir ses termes (« par Dieu, j'entends … »), et ses
   affirmations sont alors jugées selon ses propres définitions, pas selon un sens imposé.
