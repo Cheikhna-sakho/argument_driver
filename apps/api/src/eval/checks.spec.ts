@@ -90,3 +90,12 @@ describe('coherenceIssue / outcome', () => {
     expect(runCheck({ type: 'outcome', outcome: 'dependency_cycle' }, r.conversation, r).observed).toBe('no_change');
   });
 });
+
+describe('proposedDependency', () => {
+  it('passe seulement si un lien est en attente de confirmation', () => {
+    const r = response('Confirmes-tu ce lien ?');
+    expect(runCheck({ type: 'proposedDependency' }, r.conversation, r).passed).toBe(false);
+    r.conversation.premises[0].dependsOn = [{ baseId: 'x', status: 'proposed' }];
+    expect(runCheck({ type: 'proposedDependency' }, r.conversation, r).passed).toBe(true);
+  });
+});

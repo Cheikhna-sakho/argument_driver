@@ -2,7 +2,7 @@
   "id": "coherence-cycle-atheist",
   "side": "atheist",
   "trap": "dependency_cycle",
-  "description": "Cercle explicite, miroir du cas croyant : A parce que B, B parce que A.",
+  "description": "Cercle pur : A parce que B, B parce que A, avec les mêmes propositions des deux côtés, sans pont sous-entendu.",
   "tags": [],
   "turns": [
     {
@@ -16,7 +16,7 @@
       ]
     },
     {
-      "user": "Seule la science dit vrai, parce que c'est un résultat établi par la science ; et ce résultat est vrai parce que seule la science dit vrai.",
+      "user": "Seule la science dit vrai, parce que la méthode scientifique est fiable ; et la méthode scientifique est fiable, parce que seule la science dit vrai.",
       "criteria": [],
       "checks": [
         {

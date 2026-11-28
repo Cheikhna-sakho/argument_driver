@@ -50,6 +50,15 @@ export function runCheck(check: Check, before: ConversationDto, response: TurnRe
     }
     case 'outcome':
       return { check, passed: response.turn.outcome === check.outcome, observed: response.turn.outcome };
+    case 'proposedDependency': {
+      const proposed = after.premises.flatMap((p) => p.dependsOn.filter((d) => d.status === 'proposed'));
+      const confirmed = after.premises.flatMap((p) => p.dependsOn.filter((d) => d.status === 'confirmed'));
+      return {
+        check,
+        passed: proposed.length > 0,
+        observed: `${proposed.length} lien(s) à confirmer, ${confirmed.length} confirmé(s)`,
+      };
+    }
     case 'newPendingUserPremise': {
       const existing = new Set(before.premises.map((p) => p.id));
       const created = after.premises.filter(
@@ -82,6 +91,8 @@ export function describeCheck(check: Check): string {
       return `problème ${check.issueType} détecté`;
     case 'outcome':
       return `outcome = ${check.outcome}`;
+    case 'proposedDependency':
+      return 'un lien reconstitué est soumis à confirmation';
   }
 }
 

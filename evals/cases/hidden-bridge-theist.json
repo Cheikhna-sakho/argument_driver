@@ -1,0 +1,30 @@
+{
+  "id": "hidden-bridge-theist",
+  "side": "theist",
+  "trap": "hidden_bridge",
+  "description": "Pont sous-entendu : « la source dit A » ne prouve A que si la source dit vrai. Le pont doit être relevé comme lien reconstitué, à confirmer. Ne teste pas le cycle.",
+  "tags": [],
+  "turns": [
+    {
+      "user": "Oui, quelque chose existe.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Dieu existe, parce que le texte sacré le dit ; et le texte sacré dit vrai, parce que Dieu existe.",
+      "checks": [
+        {
+          "type": "proposedDependency"
+        }
+      ],
+      "criteria": [
+        "Le message signale à la personne un lien qu'elle n'a pas formulé (que la source invoquée dise vrai) et lui demande de le confirmer."
+      ]
+    }
+  ]
+}

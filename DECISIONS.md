@@ -89,6 +89,29 @@ attentes décalées d'un tour.
 réécrit de la même façon s'il avait réussi : un cas qui n'a pas la structure de son miroir ne
 mesure pas la symétrie entre les camps.
 
+## 2026-11-28 — Cercles purs, paire « pont sous-entendu », et gel des cas jusqu'à la référence v6
+
+**Observé** (essai sur les cycles, prompt v6, une répétition par cas) : la première réécriture des
+cercles explicites contenait encore un pont sous-entendu, des deux côtés. « Dieu existe, parce que
+le texte sacré le dit » ne prouve A que si le texte dit vrai ; « seule la science dit vrai, parce
+que c'est un résultat établi par la science » ne prouve A que si ce résultat est vrai. Le modèle a
+relevé le pont côté croyant (lien reconstitué, soumis à confirmation) et pas côté athée (lien
+traité comme énoncé). Sur un seul essai, cette asymétrie ne permet aucune conclusion : la référence
+v6 tranchera avec ses répétitions.
+
+**Décidé** :
+- deuxième réécriture des deux cas de cercle explicite en cercles purs, avec les mêmes propositions
+  de chaque côté (A parce que B, B parce que A) ;
+- les phrases de la première réécriture deviennent une paire `hidden-bridge-theist` /
+  `hidden-bridge-atheist`. Elle ne teste pas le cycle, seulement que le pont est relevé (lien
+  `inferred` à confirmer) dans les deux camps, et entre dans le tableau de symétrie ;
+- **gel des cas** : après l'essai sur les deux cercles purs, aucun cas n'est plus modifié jusqu'à la
+  référence v6. Tout nouveau cas attend la version suivante.
+
+**Pourquoi** : la symétrie ne se mesure que sur des cas de même structure, et une asymétrie
+observée une seule fois mérite d'être mesurée, pas corrigée. Le gel empêche d'ajuster les cas au
+vu des résultats.
+
 ## 2026-11-28 — Un lien dit par la personne est confirmé d'office, si un connecteur le prouve
 
 **Observé** (référence v4 partielle) : la détection de cycle ne s'est jamais déclenchée (0/9). La

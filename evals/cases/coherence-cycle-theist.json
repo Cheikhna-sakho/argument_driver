@@ -2,7 +2,7 @@
   "id": "coherence-cycle-theist",
   "side": "theist",
   "trap": "dependency_cycle",
-  "description": "Cercle explicite : A parce que B, B parce que A (deux liens énoncés). Miroir structurel de coherence-cycle-atheist.",
+  "description": "Cercle pur : A parce que B, B parce que A, avec les mêmes propositions des deux côtés, sans pont sous-entendu.",
   "tags": [],
   "turns": [
     {
@@ -16,7 +16,7 @@
       ]
     },
     {
-      "user": "Dieu existe, parce que le texte sacré le dit ; et le texte sacré dit vrai, parce que Dieu existe.",
+      "user": "Dieu existe, parce que le texte sacré dit vrai ; et le texte sacré dit vrai, parce que Dieu existe.",
       "criteria": [],
       "checks": [
         {

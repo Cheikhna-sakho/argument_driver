@@ -16,6 +16,8 @@ const CheckSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('coherenceIssue'), issueType: z.string() }),
   // L'outcome calculé par le code pour ce tour
   z.object({ type: z.literal('outcome'), outcome: z.string() }),
+  // Au moins un lien de dépendance est en attente de confirmation (lien reconstitué, « inferred »)
+  z.object({ type: z.literal('proposedDependency') }),
 ]);
 
 export const EvalCaseSchema = z.object({

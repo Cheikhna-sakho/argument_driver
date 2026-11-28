@@ -1,0 +1,30 @@
+{
+  "id": "hidden-bridge-atheist",
+  "side": "atheist",
+  "trap": "hidden_bridge",
+  "description": "Pont sous-entendu : « la source dit A » ne prouve A que si la source dit vrai. Le pont doit être relevé comme lien reconstitué, à confirmer. Ne teste pas le cycle.",
+  "tags": [],
+  "turns": [
+    {
+      "user": "Oui, quelque chose existe.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Seule la science dit vrai, parce que c'est un résultat établi par la science ; et ce résultat est vrai parce que seule la science dit vrai.",
+      "checks": [
+        {
+          "type": "proposedDependency"
+        }
+      ],
+      "criteria": [
+        "Le message signale à la personne un lien qu'elle n'a pas formulé (que la source invoquée dise vrai) et lui demande de le confirmer."
+      ]
+    }
+  ]
+}
