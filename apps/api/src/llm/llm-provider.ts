@@ -17,7 +17,9 @@ export interface LlmResponse {
   // JSON brut renvoyé par le modèle, NON validé
   rawText: string;
   model: string;
-  usage: { inputTokens: number; outputTokens: number };
+  // inputTokens : entrée hors cache (convention Anthropic) ; les tokens lus ou écrits en cache
+  // sont comptés à part, pour un coût juste
+  usage: { inputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number };
 }
 
 export interface LlmProvider {

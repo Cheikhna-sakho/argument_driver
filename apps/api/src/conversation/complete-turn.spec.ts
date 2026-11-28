@@ -21,7 +21,7 @@ function fakeProvider(responses: Array<string | Error>): LlmProvider & { calls: 
     async complete<T>(_req: LlmRequest<T>): Promise<LlmResponse> {
       const next = responses[this.calls++];
       if (next instanceof Error) throw next;
-      return { rawText: next, model: 'fake', usage: { inputTokens: 1, outputTokens: 1 } };
+      return { rawText: next, model: 'fake', usage: { inputTokens: 1, outputTokens: 1, cacheReadTokens: 0, cacheWriteTokens: 0 } };
     },
   };
 }

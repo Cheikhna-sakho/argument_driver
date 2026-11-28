@@ -46,8 +46,12 @@ export class AzureOpenAiProvider implements LlmProvider {
       rawText,
       model: completion.model,
       usage: {
-        inputTokens: completion.usage?.prompt_tokens ?? 0,
+        // Azure OpenAI met en cache automatiquement ; prompt_tokens inclut les tokens en cache
+        inputTokens:
+          (completion.usage?.prompt_tokens ?? 0) - (completion.usage?.prompt_tokens_details?.cached_tokens ?? 0),
         outputTokens: completion.usage?.completion_tokens ?? 0,
+        cacheReadTokens: completion.usage?.prompt_tokens_details?.cached_tokens ?? 0,
+        cacheWriteTokens: 0,
       },
     };
   }

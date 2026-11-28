@@ -12,6 +12,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { SystemPromptService } from '../prompts/system-prompt.service';
 import { isPresentation, sameText } from './checks';
 import { CommonCriteria, CommonCriteriaSchema, EvalCase, EvalCaseSchema } from './eval-case.schema';
+import { sumCosts, Usage } from './cost';
 import { AnthropicJudge } from './judge';
 import {
   CaseResult,
@@ -249,7 +250,34 @@ function persist(outDir: string, result: CaseResult, system: string) {
 
 // Résumé lu par l'API pour afficher la dernière référence. Un run est « complet » s'il porte sur
 // tous les cas, sans erreur d'infrastructure.
-type Meta = { lexicon?: { observations?: { type: string }[] } };
+type Meta = { model?: string; usage?: Usage; lexicon?: { observations?: { type: string }[] } };
+
+// Coût réel du run, cache compris : appels de l'application (TurnLog) et du juge
+function runCost(results: CaseResult[]) {
+  const app = results.flatMap((r) =>
+    (((r as CaseResult & { turnMeta?: Meta[] }).turnMeta ?? []) as Meta[]).map((m) => ({
+      model: m.model ?? '',
+      usage: m.usage ?? {},
+    })),
+  );
+  const judge = results.flatMap((r) =>
+    r.turns.map((t) => ({ model: t.judgeUsage.model, usage: t.judgeUsage as Usage })),
+  );
+  const tokens = (key: keyof Usage) => app.reduce((n, a) => n + (a.usage[key] ?? 0), 0);
+  const appCost = sumCosts(app);
+  const judgeCost = sumCosts(judge);
+  return {
+    app: appCost,
+    judge: judgeCost,
+    total: appCost === null || judgeCost === null ? null : appCost + judgeCost,
+    appTokens: {
+      input: tokens('inputTokens'),
+      output: tokens('outputTokens'),
+      cacheRead: tokens('cacheReadTokens'),
+      cacheWrite: tokens('cacheWriteTokens'),
+    },
+  };
+}
 
 // Compteurs des désaccords notés dans les TurnLog, par camp et par type
 function observationCounts(results: CaseResult[]): Record<string, Record<string, number>> {
@@ -283,6 +311,7 @@ function writeSummary(outDir: string, results: CaseResult[], promptVersion: stri
         complete: errors === 0 && !args.case && !abort.requested,
         bySide: { theist: score('theist'), atheist: score('atheist'), neutral: score('neutral') },
         observations: observationCounts(results),
+        cost: runCost(results),
       },
       null,
       2,
@@ -325,6 +354,12 @@ function summarize(results: CaseResult[], reps: number, outDir: string) {
   } else {
     console.log('Désaccords notés : aucun');
   }
+  const cost = runCost(results);
+  const usd = (n: number | null) => (n === null ? 'indisponible' : `${n.toFixed(2)} $`);
+  console.log(
+    `Coût réel (cache compris) : application ${usd(cost.app)}, juge ${usd(cost.judge)}, total ${usd(cost.total)}` +
+      ` — tokens app : ${cost.appTokens.input} hors cache, ${cost.appTokens.cacheRead} lus en cache, ${cost.appTokens.cacheWrite} écrits`,
+  );
   console.log(`Détails : ${outDir}`);
 }
 

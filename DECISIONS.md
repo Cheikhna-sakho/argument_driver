@@ -89,6 +89,22 @@ attentes décalées d'un tour.
 réécrit de la même façon s'il avait réussi : un cas qui n'a pas la structure de son miroir ne
 mesure pas la symétrie entre les camps.
 
+## 2026-11-29 — Cache de prompt activé avant la référence v6
+
+**Observé** (run v6 interrompu) : aucun appel n'utilisait le cache. Pour un tour, environ 84 % des
+tokens d'entrée sont un préfixe fixe (prompt système et schéma de sortie, environ 7 700 tokens),
+identique pour tous les appels d'un run.
+
+**Décidé** : deux points de cache explicites sur les appels de l'application (prompt système, et
+dernier message de l'historique avant le message du tour qui porte `<etat>`). Pas de cache sur le
+juge (son prompt est sous le seuil minimal, et le gain serait marginal). Les tokens lus et écrits
+en cache sont enregistrés dans le `TurnLog`, et le résumé de chaque run donne le coût réel, cache
+compris.
+
+**Pourquoi** : le cache ne modifie ni le prompt, ni les cas, ni la grille : le modèle reçoit
+exactement la même requête. La référence v6 reste comparable aux précédentes, et le gel des cas
+tient. Seuls le coût et la latence changent.
+
 ## 2026-11-28 — Cercles purs, paire « pont sous-entendu », et gel des cas jusqu'à la référence v6
 
 **Observé** (essai sur les cycles, prompt v6, une répétition par cas) : la première réécriture des
