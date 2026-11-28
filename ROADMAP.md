@@ -46,6 +46,12 @@ Pistes notées en V1, à ne pas coder avant la V2 (synthèse et ordre d'adoption
 - **Contre-exemples et cas limites.** Tester une prémisse générale par un cas qui la contredit,
   et signaler les cas limites où elle cesse de s'appliquer.
 
+## V2 — Module « Le libre arbitre existe-t-il ? »
+
+Après le déploiement (semaine 6). Deuxième sujet de l'accueil, affiché « Bientôt » en V1.
+Avant toute mise en ligne : sa carte (étapes, dépendances, objections des deux camps), puis des
+evals symétriques (mêmes pièges, cas en miroir par leur structure logique).
+
 ## V2 — Module contraire
 
 Une seule chaîne qui mène à une conclusion rend l'outil structurellement favorable à un camp, même avec une IA neutre. Ajouter un module construit dans l'autre sens (par exemple le problème du mal), avec les mêmes règles et les mêmes evals.
