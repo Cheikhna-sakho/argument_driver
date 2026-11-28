@@ -14,8 +14,9 @@ export const TurnOutputSchema = z.object({
       status: z.enum(PREMISE_STATUSES),
       reason: z.string().nullable(),
       parentId: z.string().nullable(),
-      // Bases dont la prémisse dépend (ids du registre ou ids d'étapes) : arêtes à faire confirmer
-      dependsOn: z.array(z.string()),
+      // Bases dont la prémisse dépend (ids du registre ou ids d'étapes). stated : lien dit par la
+      // personne (vérifié par le code) ; inferred : lien reconstitué par le modèle, à faire confirmer
+      dependsOn: z.array(z.object({ ref: z.string(), origin: z.enum(['stated', 'inferred']) })),
       // Contestation du lien logique entre la prémisse et ses bases
       inference: z.enum(['unchallenged', 'contested_justified', 'contested_unjustified']),
       inferenceReason: z.string().nullable(),

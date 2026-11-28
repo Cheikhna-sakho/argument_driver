@@ -69,6 +69,29 @@ structurellement équivalents. `hidden-premise-atheist` est remplacé par un nou
 
 **Pourquoi** : sinon l'eval mesure la difficulté de la phrase et l'attribue au camp.
 
+## 2026-11-28 — Un lien dit par la personne est confirmé d'office, si un connecteur le prouve
+
+**Observé** (référence v4 partielle) : la détection de cycle ne s'est jamais déclenchée (0/9). La
+règle « toute arête proposée par le modèle doit être confirmée » s'appliquait aussi à un lien que
+la personne avait formulé elle-même (« A parce que B ») : le cycle n'était détecté que deux tours
+plus tard.
+
+**Décidé** (prompt v5, lexique v1) :
+- chaque base porte une origine : `stated` (lien dit par la personne) ou `inferred` (lien
+  reconstitué par le modèle, à faire confirmer) ;
+- un lien `stated` n'est confirmé d'office que si le message de la personne contient un
+  connecteur de prémisse ou de conclusion employé comme tel (lexique versionné
+  `lexicon/connecteurs.v1.json`), et seulement sur une prémisse de la personne ; sinon il repasse
+  en `proposed` et le `TurnLog` note le désaccord ;
+- le connecteur est un indice vérifié, jamais un déclencheur : le code ne crée aucune arête à
+  partir d'un connecteur seul ;
+- l'analyse est prudente : un connecteur ne compte que dans sa phrase, avec du contenu autour ;
+  un « donc » de remplissage ne valide rien ;
+- une prémisse introduite par « puisque » et absente du registre est signalée au modèle.
+
+**Pourquoi** : on ne demande pas à la personne de confirmer ce qu'elle vient de dire, mais on ne
+lui attribue jamais un lien qu'elle n'a pas fait.
+
 ## 2026-10-09 — Re-juger plutôt que relancer quand seule la grille change
 
 **Observé** : le premier critère de présentation était mal formulé (lu comme une double exigence)

@@ -20,40 +20,68 @@ const edge = (premiseId: string, baseId: string, status: DependencyEdge['status'
 });
 
 describe('planDependencyChanges', () => {
-  const registry = [p('c'), p('a'), p('sp3', 's3')];
+  const registry = [
+    { ...p('c'), author: 'user' as const },
+    { ...p('a'), author: 'user' as const },
+    { ...p('x'), author: 'ai' as const },
+    { ...p('sp3', 's3'), author: 'ai' as const },
+  ];
+  const inferred = (ref: string) => ({ ref, origin: 'inferred' as const });
+  const stated = (ref: string) => ({ ref, origin: 'stated' as const });
+  const base = { registry, edges: [] as DependencyEdge[], decisions: [], statedAllowed: false };
 
-  it('crée des arêtes proposées, en acceptant un id d’étape comme base', () => {
-    const plan = planDependencyChanges({ registry, edges: [], proposals: [{ premiseId: 'c', refs: ['a', 's3'] }], decisions: [] });
+  it('crée des arêtes proposées pour les liens reconstitués, en acceptant un id d’étape comme base', () => {
+    const plan = planDependencyChanges({ ...base, proposals: [{ premiseId: 'c', refs: [inferred('a'), inferred('s3')] }] });
     expect(plan.creates).toEqual([
-      { premiseId: 'c', baseId: 'a' },
-      { premiseId: 'c', baseId: 'sp3' },
+      { premiseId: 'c', baseId: 'a', status: 'proposed' },
+      { premiseId: 'c', baseId: 'sp3', status: 'proposed' },
     ]);
   });
 
+  describe('lien déclaré « dit par la personne »', () => {
+    it('confirmé d’office si le message contient un connecteur de prémisse ou de conclusion', () => {
+      const plan = planDependencyChanges({ ...base, statedAllowed: true, proposals: [{ premiseId: 'c', refs: [stated('a')] }] });
+      expect(plan.creates).toEqual([{ premiseId: 'c', baseId: 'a', status: 'confirmed' }]);
+      expect(plan.rejected).toEqual([]);
+    });
+
+    it('repasse en proposé sans connecteur, et le désaccord est noté', () => {
+      const plan = planDependencyChanges({ ...base, statedAllowed: false, proposals: [{ premiseId: 'c', refs: [stated('a')] }] });
+      expect(plan.creates).toEqual([{ premiseId: 'c', baseId: 'a', status: 'proposed' }]);
+      expect(plan.rejected).toEqual([{ rule: 'stated_without_connector', detail: 'c <- a' }]);
+    });
+
+    it("repasse en proposé sur une prémisse de l'IA, même avec un connecteur", () => {
+      const plan = planDependencyChanges({ ...base, statedAllowed: true, proposals: [{ premiseId: 'x', refs: [stated('a')] }] });
+      expect(plan.creates[0].status).toBe('proposed');
+      expect(plan.rejected[0].rule).toBe('stated_on_ai_premise');
+    });
+  });
+
   it('refuse d’ajouter des dépendances à une prémisse de la carte', () => {
-    const plan = planDependencyChanges({ registry, edges: [], proposals: [{ premiseId: 'sp3', refs: ['a'] }], decisions: [] });
+    const plan = planDependencyChanges({ ...base, statedAllowed: true, proposals: [{ premiseId: 'sp3', refs: [stated('a')] }] });
     expect(plan.creates).toEqual([]);
     expect(plan.rejected[0].rule).toBe('step_dependencies_fixed');
   });
 
   it('ignore une base inconnue', () => {
-    const plan = planDependencyChanges({ registry, edges: [], proposals: [{ premiseId: 'c', refs: ['zz'] }], decisions: [] });
+    const plan = planDependencyChanges({ ...base, proposals: [{ premiseId: 'c', refs: [inferred('zz')] }] });
     expect(plan.rejected[0].rule).toBe('unknown_base');
   });
 
   it('ne recrée pas une arête refusée (ajout seulement, sans réactivation)', () => {
     const plan = planDependencyChanges({
-      registry,
+      ...base,
+      statedAllowed: true,
       edges: [edge('c', 'a', 'rejected')],
-      proposals: [{ premiseId: 'c', refs: ['a'] }],
-      decisions: [],
+      proposals: [{ premiseId: 'c', refs: [stated('a')] }],
     });
     expect(plan.creates).toEqual([]);
   });
 
   it('confirme ou refuse une arête proposée, et seulement elle', () => {
     const plan = planDependencyChanges({
-      registry,
+      ...base,
       edges: [edge('c', 'a', 'proposed'), edge('c', 'sp3', 'confirmed')],
       proposals: [],
       decisions: [

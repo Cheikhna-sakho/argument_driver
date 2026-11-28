@@ -17,6 +17,7 @@ export function buildStateBlock(
   edges: DependencyEdge[] = [],
   issues: DetectedIssue[] = [],
   report: CoherenceReportDto | null = null,
+  presuppositions: string[] = [],
 ): string {
   const index = map.steps.findIndex((s) => s.id === currentStepId);
   const step = index >= 0 ? map.steps[index] : null;
@@ -44,6 +45,8 @@ export function buildStateBlock(
       premisses: i.premiseIds,
     })),
     sujetPrioritaire: issues[0]?.key ?? null,
+    // Prémisses que la personne présente comme acquises (« puisque … ») et absentes du registre
+    presupposees: presuppositions,
     etapeCourante: step
       ? {
           id: step.id,

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "language": "fr",
+  "fillerWords": ["euh", "bon", "ben", "bah", "voilà", "bref", "hein", "quoi", "enfin", "genre"],
+  "stopwords": [
+    "le", "la", "les", "un", "une", "des", "du", "de", "et", "ou", "en", "au", "aux", "ce", "ces", "cet", "cette",
+    "est", "sont", "que", "qui", "dans", "pour", "par", "sur", "avec", "pas", "ne", "se", "sa", "son", "ses",
+    "il", "elle", "ils", "elles", "on", "je", "tu", "nous", "vous", "mon", "ma", "mes", "ton", "ta", "tes",
+    "lui", "leur", "leurs", "y", "a", "été", "être", "avoir", "fait", "plus", "très", "tout", "tous", "toute"
+  ],
+  "families": {
+    "premise": {
+      "description": "Introduit une raison à l'appui d'une affirmation.",
+      "connectors": [
+        { "text": "parce que", "requires": "after" },
+        { "text": "car", "requires": "both" },
+        { "text": "puisque", "requires": "after", "presupposes": true },
+        { "text": "vu que", "requires": "after" },
+        { "text": "étant donné que", "requires": "after" },
+        { "text": "du fait que", "requires": "after" }
+      ]
+    },
+    "conclusion": {
+      "description": "Introduit ce qui est tiré de ce qui précède.",
+      "connectors": [
+        { "text": "donc", "requires": "both", "exclusions": ["donc voilà", "bon donc", "donc euh", "donc bref", "donc quoi"] },
+        { "text": "par conséquent", "requires": "after" },
+        { "text": "en conséquence", "requires": "after" },
+        { "text": "ainsi", "requires": "both", "exclusions": ["ainsi que", "ainsi de suite", "et ainsi de suite"] },
+        { "text": "d'où", "requires": "after", "exclusions": ["d'où vient", "d'où viennent", "d'où venons"] },
+        { "text": "c'est pourquoi", "requires": "after" },
+        { "text": "c'est pour ça que", "requires": "after" }
+      ]
+    },
+    "condition": {
+      "description": "Pose une condition (non utilisé pour valider un lien).",
+      "connectors": [
+        { "text": "si", "requires": "after" },
+        { "text": "à condition que", "requires": "after" },
+        { "text": "pourvu que", "requires": "after" },
+        { "text": "à moins que", "requires": "after" },
+        { "text": "au cas où", "requires": "after" }
+      ]
+    },
+    "opposition": {
+      "description": "Oppose ou nuance (non utilisé pour valider un lien).",
+      "connectors": [
+        { "text": "mais", "requires": "after" },
+        { "text": "pourtant", "requires": "after" },
+        { "text": "cependant", "requires": "after" },
+        { "text": "néanmoins", "requires": "after" },
+        { "text": "toutefois", "requires": "after" },
+        { "text": "en revanche", "requires": "after" },
+        { "text": "alors que", "requires": "after" }
+      ]
+    },
+    "certainty": {
+      "description": "Degré de certitude (non utilisé pour valider un lien).",
+      "connectors": [
+        { "text": "certainement", "requires": "none" },
+        { "text": "forcément", "requires": "none" },
+        { "text": "évidemment", "requires": "none" },
+        { "text": "sans doute", "requires": "none" },
+        { "text": "probablement", "requires": "none" },
+        { "text": "peut-être", "requires": "none" },
+        { "text": "je pense que", "requires": "after" },
+        { "text": "je crois que", "requires": "after" },
+        { "text": "il est possible que", "requires": "after" }
+      ]
+    }
+  }
+}

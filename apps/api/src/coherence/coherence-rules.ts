@@ -7,6 +7,7 @@ export interface CoherenceRegistryPremise {
   id: string;
   stepId: string | null;
   inference: InferenceStatus;
+  author?: 'user' | 'ai';
 }
 
 export interface RejectedCoherenceProposal {
@@ -17,7 +18,9 @@ export interface RejectedCoherenceProposal {
     | 'no_return_to_unchallenged'
     | 'inference_downgrade'
     | 'inference_without_bases'
-    | 'acknowledgement_not_raised';
+    | 'acknowledgement_not_raised'
+    | 'stated_without_connector'
+    | 'stated_on_ai_premise';
   detail: string;
 }
 
@@ -27,8 +30,8 @@ export function resolveRef(ref: string, registry: CoherenceRegistryPremise[]): s
 }
 
 export interface DependencyPlan {
-  // Nouvelles arêtes, toujours « proposed » : la personne doit les confirmer
-  creates: { premiseId: string; baseId: string }[];
+  // Lien dit par la personne et vérifié : « confirmed » ; sinon « proposed », à faire confirmer
+  creates: { premiseId: string; baseId: string; status: 'proposed' | 'confirmed' }[];
   decisions: { premiseId: string; baseId: string; status: 'confirmed' | 'rejected' }[];
   rejected: RejectedCoherenceProposal[];
 }
@@ -36,8 +39,10 @@ export interface DependencyPlan {
 export function planDependencyChanges(params: {
   registry: CoherenceRegistryPremise[];
   edges: DependencyEdge[];
-  proposals: { premiseId: string; refs: string[] }[];
+  proposals: { premiseId: string; refs: { ref: string; origin: 'stated' | 'inferred' }[] }[];
   decisions: { premiseId: string; baseId: string; decision: 'confirmed' | 'rejected' }[];
+  // Le message de la personne contient un connecteur de prémisse ou de conclusion employé comme tel
+  statedAllowed: boolean;
 }): DependencyPlan {
   const { registry, edges } = params;
   const plan: DependencyPlan = { creates: [], decisions: [], rejected: [] };
@@ -50,17 +55,32 @@ export function planDependencyChanges(params: {
     if (refs.length === 0) continue;
     // Les dépendances des prémisses de la carte viennent de la carte
     if (byId.get(premiseId)?.stepId) {
-      plan.rejected.push({ rule: 'step_dependencies_fixed', detail: `${premiseId} <- ${refs.join(',')}` });
+      plan.rejected.push({
+        rule: 'step_dependencies_fixed',
+        detail: `${premiseId} <- ${refs.map((r) => r.ref).join(',')}`,
+      });
       continue;
     }
-    for (const ref of refs) {
+    for (const { ref, origin } of refs) {
       const baseId = resolveRef(ref, registry);
       if (!baseId) {
         plan.rejected.push({ rule: 'unknown_base', detail: ref });
         continue;
       }
       // Ajout seulement : une arête existante (même refusée) n'est ni dupliquée ni réactivée
-      if (!exists(premiseId, baseId)) plan.creates.push({ premiseId, baseId });
+      if (exists(premiseId, baseId)) continue;
+      let status: 'proposed' | 'confirmed' = 'proposed';
+      if (origin === 'stated') {
+        // Le modèle dit « lien énoncé par la personne » : le code le vérifie avant de l'enregistrer
+        if (byId.get(premiseId)?.author === 'ai') {
+          plan.rejected.push({ rule: 'stated_on_ai_premise', detail: `${premiseId} <- ${baseId}` });
+        } else if (!params.statedAllowed) {
+          plan.rejected.push({ rule: 'stated_without_connector', detail: `${premiseId} <- ${baseId}` });
+        } else {
+          status = 'confirmed';
+        }
+      }
+      plan.creates.push({ premiseId, baseId, status });
     }
   }
 

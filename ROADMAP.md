@@ -32,6 +32,19 @@ Garde-fous :
 
 Dépend de : graphe `dependsOn` et contrôle de cohérence (V1).
 
+## V2 — Analyse plus fine de la langue
+
+Pistes notées en V1, à ne pas coder avant la V2 :
+
+- **Définitions de la personne.** Elle peut définir ses termes (« par Dieu, j'entends … »), et ses
+  affirmations sont alors jugées selon ses propres définitions, pas selon un sens imposé.
+- **Rôles verbe / agent / patient.** Repérer qui fait quoi à qui dans une phrase (« l'univers est
+  créé » : par qui ?) pour faire apparaître une prémisse cachée sur l'agent manquant.
+- **Relations typées.** Représenter les affirmations comme (A, relation, B), avec les propriétés
+  de chaque relation (symétrie, transitivité), pour vérifier les déductions par le code.
+- **Contre-exemples et cas limites.** Tester une prémisse générale par un cas qui la contredit,
+  et signaler les cas limites où elle cesse de s'appliquer.
+
 ## V2 — Module contraire
 
 Une seule chaîne qui mène à une conclusion rend l'outil structurellement favorable à un camp, même avec une IA neutre. Ajouter un module construit dans l'autre sens (par exemple le problème du mal), avec les mêmes règles et les mêmes evals.

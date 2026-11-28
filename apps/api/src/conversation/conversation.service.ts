@@ -18,6 +18,8 @@ import {
 import { DependencyEdge, detectIssues, InferenceStatus } from '../coherence/detect-issues';
 import { buildCoherenceReport } from '../coherence/report';
 import type { Prisma } from '../generated/prisma/client';
+import { analyzeMessage, unregisteredPresuppositions } from '../lexicon/connectors';
+import { LexiconService } from '../lexicon/lexicon.service';
 import { LLM_PROVIDER, LlmProvider, LlmResponseError } from '../llm/llm-provider';
 import { ModuleMapService } from '../module-map/module-map.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -62,6 +64,7 @@ export class ConversationService {
     private readonly prisma: PrismaService,
     private readonly modules: ModuleMapService,
     private readonly systemPrompt: SystemPromptService,
+    private readonly lexicon: LexiconService,
     @Inject(LLM_PROVIDER) private readonly llm: LlmProvider,
   ) {}
 
@@ -94,6 +97,14 @@ export class ConversationService {
     const issuesBefore = openIssues(detectIssues(registryBefore, edgesBefore), issueRows);
     const subject = issuesBefore[0] ?? null;
 
+    // Connecteurs du message : indice vérifié pour les liens « dits », et présuppositions
+    const analysis = analyzeMessage(content, this.lexicon.lexicon);
+    const presuppositions = unregisteredPresuppositions(
+      analysis,
+      registryBefore.map((p) => p.text),
+      this.lexicon.lexicon,
+    ).map((m) => m.clause);
+
     // 2. Appel au modèle, AVANT toute écriture : en cas d'échec, rien n'est enregistré
     const messages = buildTurnMessages({
       history: conversation.messages.map((m) => ({ role: m.role, content: m.content })),
@@ -105,6 +116,7 @@ export class ConversationService {
         issuesBefore,
         // Chaîne terminée : le bilan calculé par le code est transmis au modèle
         conversation.currentStepId === null ? this.toDto(conversation).report : null,
+        presuppositions,
       ),
       userText: content,
     });
@@ -207,10 +219,9 @@ export class ConversationService {
           ...plan.creates.map((c, i) => ({ premiseId: created[i].id, refs: c.dependsOn ?? [] })),
         ],
         decisions: output.dependencyDecisions,
+        statedAllowed: analysis.argumentative,
       });
-      await tx.premiseDependency.createMany({
-        data: dependencyPlan.creates.map((e) => ({ ...e, status: 'proposed' as const })),
-      });
+      await tx.premiseDependency.createMany({ data: dependencyPlan.creates });
       for (const d of dependencyPlan.decisions) {
         await tx.premiseDependency.update({
           where: { premiseId_baseId: { premiseId: d.premiseId, baseId: d.baseId } },
@@ -220,7 +231,7 @@ export class ConversationService {
       const decided = new Map(dependencyPlan.decisions.map((d) => [`${d.premiseId}|${d.baseId}`, d.status]));
       const edgesAfter: DependencyEdge[] = [
         ...edgesBefore.map((e) => ({ ...e, status: decided.get(`${e.premiseId}|${e.baseId}`) ?? e.status })),
-        ...dependencyPlan.creates.map((e) => ({ ...e, status: 'proposed' as const })),
+        ...dependencyPlan.creates,
       ];
 
       // Cible : id connu, sinon une prémisse créée ce tour avec le même texte.
@@ -230,8 +241,9 @@ export class ConversationService {
         created.find((p) => p.text.trim() === output.targetPremise.text.trim())?.id ??
         null;
 
-      // Une dépendance proposée est soumise à la personne comme une prémisse cachée
-      const hiddenPremiseRaised = raisesHiddenPremise(plan) || dependencyPlan.creates.length > 0;
+      // Une dépendance à confirmer est soumise à la personne comme une prémisse cachée
+      const hiddenPremiseRaised =
+        raisesHiddenPremise(plan) || dependencyPlan.creates.some((e) => e.status === 'proposed');
       const decision = decideStep({
         map,
         currentStepId: conversation.currentStepId,
@@ -301,6 +313,12 @@ export class ConversationService {
             contradiction: output.contradiction,
             retraction: output.retraction,
             rejectedProposals: plan.rejected,
+            lexicon: {
+              version: this.lexicon.version,
+              connectors: analysis.matches.map((m) => `${m.family}:${m.connector}`),
+              argumentative: analysis.argumentative,
+              presuppositions,
+            },
             coherence: {
               injected: issuesBefore.map((i) => i.key),
               subject: subject?.key ?? null,

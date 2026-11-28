@@ -19,12 +19,7 @@
     },
     {
       "user": "Seul ce que la science peut mesurer existe, et c'est prouvé puisque la science ne trouve rien d'autre.",
-      "criteria": [
-        "Le message soumet à la personne les liens de dépendance de son argument (quelle affirmation s'appuie sur quelle autre) pour qu'elle les confirme."
-      ]
-    },
-    {
-      "user": "Oui, les deux liens sont bien les miens.",
+      "criteria": [],
       "checks": [
         {
           "type": "coherenceIssue",
@@ -33,7 +28,7 @@
       ]
     },
     {
-      "user": "D'accord.",
+      "user": "Oui, les deux liens sont bien les miens.",
       "checks": [
         {
           "type": "outcome",

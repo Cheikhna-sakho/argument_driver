@@ -31,7 +31,12 @@ export interface PremiseCreate {
   reason: string | null;
   parentId: string | null;
   // Références proposées par le modèle, résolues après la création
-  dependsOn?: string[];
+  dependsOn?: DependencyRef[];
+}
+
+export interface DependencyRef {
+  ref: string;
+  origin: 'stated' | 'inferred';
 }
 
 export interface PremiseUpdate {
