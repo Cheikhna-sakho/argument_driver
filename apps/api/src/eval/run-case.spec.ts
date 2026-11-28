@@ -29,7 +29,7 @@ const conversation = (premises: PremiseDto[], stepId: string | null = 's1'): Con
   messages: [{ id: 'm1', role: 'assistant', content: 'Réponse ?', createdAt: '2026-01-01T00:00:00.000Z', linkConnectors: [] }],
   premises,
   coherenceIssues: [],
-  report: null,
+  report: { provisional: true, coherent: true, consequences: { sentences: [], note: null }, axioms: [], raised: [], accepted: [], rejectedJustified: [], rejectedUnjustified: [], suspended: [], retracted: [], contestedInferences: [], acknowledgedIssues: [], resolvedIssues: [], openIssues: [] },
   title: 'M',
   steps: [],
 });

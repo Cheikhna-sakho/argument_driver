@@ -41,7 +41,7 @@ const conversationInclude = {
   messages: { orderBy: { createdAt: 'asc' } },
   premises: { orderBy: { createdAt: 'asc' }, include: { dependencies: true } },
   coherenceIssues: { orderBy: { createdAt: 'asc' } },
-  turnLogs: { select: { messageId: true, meta: true } },
+  turnLogs: { select: { messageId: true, meta: true }, orderBy: { createdAt: 'asc' } },
 } satisfies Prisma.ConversationInclude;
 
 type ConversationWithRelations = Prisma.ConversationGetPayload<{
@@ -481,7 +481,14 @@ export class ConversationService {
       })),
       premises,
       coherenceIssues,
-      report: c.currentStepId === null ? buildCoherenceReport(premises, coherenceIssues) : null,
+      report: buildCoherenceReport(premises, coherenceIssues, {
+        // Contradictions relevées au fil de la conversation (seule la prémisse visée est reprise,
+        // pas l'explication rédigée par le modèle)
+        contradictedIds: c.turnLogs
+          .map((t) => (t.meta as { contradiction?: { premiseId?: string } | null })?.contradiction?.premiseId)
+          .filter((id): id is string => !!id),
+        finished: c.currentStepId === null,
+      }),
     };
   }
 }

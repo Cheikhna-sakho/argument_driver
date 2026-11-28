@@ -61,7 +61,25 @@ export interface CurrentStepDto {
 
 // Bilan de cohérence, calculé par le code en fin de chaîne. Cohérent ne veut pas dire vrai :
 // il dit si les positions tiennent ensemble, pas si elles sont vraies.
+// Élément de « ce qui a été soulevé en chemin » : texte fixe rempli par le code
+export interface RaisedItemDto {
+  kind: 'hidden_premise' | 'contradiction' | 'coherence_issue' | 'contested_inference' | 'axioms';
+  title: string;
+  text: string;
+  badge: string;
+  tone: 'ok' | 'warn' | 'info';
+}
+
 export interface CoherenceReportDto {
+  // Bilan provisoire tant que la chaîne n'est pas terminée
+  provisional: boolean;
+  // Aucune incohérence ouverte ni maintenue sciemment
+  coherent: boolean;
+  // « Ce qui en découle » : phrases fixes remplies à partir du graphe, et une mise en garde
+  consequences: { sentences: string[]; note: string | null };
+  // Prémisses acceptées sans base confirmée : points de départ non démontrés
+  axioms: string[];
+  raised: RaisedItemDto[];
   accepted: string[];
   rejectedJustified: string[];
   rejectedUnjustified: string[];
@@ -112,8 +130,8 @@ export interface ConversationDto {
   messages: MessageDto[];
   premises: PremiseDto[];
   coherenceIssues: CoherenceIssueDto[];
-  // Présent seulement quand la chaîne est terminée
-  report: CoherenceReportDto | null;
+  // Calculé par le code ; provisoire tant que la chaîne n'est pas terminée
+  report: CoherenceReportDto;
 }
 
 export interface TurnResponseDto {

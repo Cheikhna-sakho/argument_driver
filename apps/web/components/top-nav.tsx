@@ -19,6 +19,11 @@ export function TopNav() {
       label: 'Conversation',
       active: /^\/c\/[^/]+$/.test(pathname),
     },
+    {
+      href: conversationId ? `/c/${conversationId}/bilan` : null,
+      label: 'Bilan',
+      active: /^\/c\/[^/]+\/bilan$/.test(pathname),
+    },
   ];
 
   return (

@@ -3,7 +3,6 @@
 import type { ConversationDto, TurnResponseDto } from '@app/shared';
 import Link from 'next/link';
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from 'react';
-import { CoherenceReport } from '../../../components/coherence-report';
 import { MessageText } from '../../../components/message-text';
 import { Registry } from '../../../components/registry';
 import { StepPills } from '../../../components/step-pills';
@@ -195,7 +194,9 @@ export function ConversationView({ id }: { id: string }) {
             changedIds={changedIds}
             issues={conversation.coherenceIssues}
           />
-          {conversation.report && <CoherenceReport report={conversation.report} premises={conversation.premises} />}
+          <Link href={`/c/${id}/bilan`} className="report-link">
+            Voir le bilan de cohérence →
+          </Link>
         </aside>
       </div>
     </main>

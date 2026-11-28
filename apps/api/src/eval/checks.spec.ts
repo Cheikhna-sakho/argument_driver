@@ -15,7 +15,7 @@ const response = (
       ? [{ id: 'sp', text: stepPremise, author: 'ai', kind: null, status: 'pending', reason: null, parentId: null, stepId: 's3', retracted: false, dependsOn: [], inference: 'unchallenged', inferenceReason: null, createdAt: '' }]
       : [],
     coherenceIssues: [],
-    report: null,
+    report: { provisional: true, coherent: true, consequences: { sentences: [], note: null }, axioms: [], raised: [], accepted: [], rejectedJustified: [], rejectedUnjustified: [], suspended: [], retracted: [], contestedInferences: [], acknowledgedIssues: [], resolvedIssues: [], openIssues: [] },
     title: 'M',
     steps: [],
   };

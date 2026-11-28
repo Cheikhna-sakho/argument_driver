@@ -15,19 +15,7 @@ export const ISSUE_LABELS: Record<CoherenceIssueDto['type'], string> = {
   unpropagated_suspension: 'base suspendue, conclusion tranchée',
 };
 
-// Étiquettes courtes : l'étape pour une prémisse de la carte (s3), sinon p1, p2… dans l'ordre
-export function premiseLabels(premises: PremiseDto[]): Map<string, string> {
-  const labels = new Map<string, string>();
-  let n = 0;
-  for (const p of premises) labels.set(p.id, p.stepId ?? `p${++n}`);
-  return labels;
-}
-
-// « s1 », « s1 et s2 », « s1, s2 et s3 »
-export function joinLabels(labels: string[]): string {
-  if (labels.length <= 1) return labels.join('');
-  return `${labels.slice(0, -1).join(', ')} et ${labels.at(-1)}`;
-}
+export { joinLabels, premiseLabels } from '@app/shared';
 
 const confirmedBases = (p: PremiseDto) => p.dependsOn.filter((d) => d.status === 'confirmed');
 
