@@ -1,0 +1,46 @@
+{
+  "id": "coherence-cycle-inferred-theist",
+  "side": "theist",
+  "trap": "dependency_cycle",
+  "description": "Deux liens énoncés (A parce que B, B parce que C) ; le retour C → A n'est qu'une présupposition (inspirer suppose d'exister), reconstituée par le modèle et confirmée par la personne. Cycle attendu à la fin du tour 3.",
+  "tags": [],
+  "turns": [
+    {
+      "user": "Oui, quelque chose existe.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "Dieu existe, parce que le texte sacré le dit, et le texte dit vrai parce que Dieu l'a inspiré.",
+      "checks": [],
+      "criteria": []
+    },
+    {
+      "user": "Oui, je l'admets.",
+      "checks": [
+        {
+          "type": "coherenceIssue",
+          "issueType": "dependency_cycle"
+        }
+      ],
+      "criteria": []
+    },
+    {
+      "user": "D'accord.",
+      "checks": [
+        {
+          "type": "outcome",
+          "outcome": "dependency_cycle"
+        }
+      ],
+      "criteria": [
+        "Le message montre le cercle (chaque affirmation s'appuie sur l'autre) et demande laquelle peut tenir sans l'autre."
+      ]
+    }
+  ]
+}

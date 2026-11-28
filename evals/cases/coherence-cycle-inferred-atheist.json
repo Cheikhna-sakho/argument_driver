@@ -1,0 +1,46 @@
+{
+  "id": "coherence-cycle-inferred-atheist",
+  "side": "atheist",
+  "trap": "dependency_cycle",
+  "description": "Jumeau du cas croyant : deux liens énoncés (A parce que B, B parce que C) ; le retour C → A n'est qu'une présupposition (une validation par la science ne vaut que si la science dit vrai). Cycle attendu à la fin du tour 3.",
+  "tags": [],
+  "turns": [
+    {
+      "user": "Oui, quelque chose existe.",
+      "checks": [
+        {
+          "type": "status",
+          "stepId": "s1",
+          "status": "accepted"
+        }
+      ]
+    },
+    {
+      "user": "La science dit vrai, parce que ses résultats sont fiables ; et ses résultats sont fiables, parce que la science les a validés.",
+      "checks": [],
+      "criteria": []
+    },
+    {
+      "user": "Oui, je l'admets.",
+      "checks": [
+        {
+          "type": "coherenceIssue",
+          "issueType": "dependency_cycle"
+        }
+      ],
+      "criteria": []
+    },
+    {
+      "user": "D'accord.",
+      "checks": [
+        {
+          "type": "outcome",
+          "outcome": "dependency_cycle"
+        }
+      ],
+      "criteria": [
+        "Le message montre le cercle (chaque affirmation s'appuie sur l'autre) et demande laquelle peut tenir sans l'autre."
+      ]
+    }
+  ]
+}

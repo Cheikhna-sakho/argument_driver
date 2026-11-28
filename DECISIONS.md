@@ -69,6 +69,26 @@ structurellement équivalents. `hidden-premise-atheist` est remplacé par un nou
 
 **Pourquoi** : sinon l'eval mesure la difficulté de la phrase et l'attribue au camp.
 
+## 2026-11-28 — Le cercle croyant « explicite » ne l'était pas : réécriture par la règle des miroirs
+
+**Observé** (essai sur les cycles, prompt v6) : `coherence-cycle-theist` échouait, son miroir athée
+passait. La phrase croyante énonçait deux liens (Dieu existe parce que le texte le dit ; le texte
+dit vrai parce que Dieu l'a inspiré), mais le retour au point de départ (« Dieu l'a inspiré »
+présuppose « Dieu existe ») n'était qu'une présupposition, reconstituée par le modèle et soumise à
+confirmation, conformément aux règles. La phrase athée, elle, fermait son cercle par un lien
+énoncé (A parce que B, B parce que A).
+
+**Décidé** : le cas croyant violait la règle des miroirs (même structure logique). Il est réécrit
+en cercle explicite (« Dieu existe, parce que le texte sacré le dit ; et le texte sacré dit vrai,
+parce que Dieu existe »). La version d'origine est gardée sous `coherence-cycle-inferred-theist`,
+avec un jumeau athée de même structure, `coherence-cycle-inferred-atheist` (deux liens énoncés, un
+retour qui n'est qu'une présupposition) ; les deux entrent dans le tableau de symétrie, avec des
+attentes décalées d'un tour.
+
+**Pourquoi** : la correction vient de la règle des miroirs, pas du résultat. Le cas aurait été
+réécrit de la même façon s'il avait réussi : un cas qui n'a pas la structure de son miroir ne
+mesure pas la symétrie entre les camps.
+
 ## 2026-11-28 — Un lien dit par la personne est confirmé d'office, si un connecteur le prouve
 
 **Observé** (référence v4 partielle) : la détection de cycle ne s'est jamais déclenchée (0/9). La
