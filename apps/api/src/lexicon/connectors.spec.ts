@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { REPO_ROOT } from '../paths';
-import { analyzeMessage, LexiconSchema, unregisteredPresuppositions } from './connectors';
+import { analyzeMessage, LexiconSchema, observeDisagreements, unregisteredPresuppositions } from './connectors';
 
 const lexicon = LexiconSchema.parse(
   JSON.parse(readFileSync(resolve(REPO_ROOT, 'lexicon', 'connecteurs.v1.json'), 'utf8')),
@@ -68,5 +68,26 @@ describe('unregisteredPresuppositions', () => {
   it('ne signale que « puisque » (les autres connecteurs de prémisse ne présupposent pas)', () => {
     const found = unregisteredPresuppositions(analyze('Dieu existe parce que le texte le dit.'), [], lexicon);
     expect(found).toEqual([]);
+  });
+});
+
+describe('observeDisagreements', () => {
+  const observe = (message: string, createdPremiseTexts: string[], linksCreated: number) =>
+    observeDisagreements({ analysis: analyze(message), createdPremiseTexts, linksCreated, lexicon }).map((o) => o.type);
+
+  it('note un connecteur dans le message sans aucun lien enregistré', () => {
+    expect(observe('Dieu existe parce que le texte sacré le dit.', ['Dieu existe.'], 0)).toEqual(['connector_without_links']);
+  });
+
+  it('ne note rien quand un lien a été enregistré', () => {
+    expect(observe('Dieu existe parce que le texte sacré le dit.', ['Dieu existe.', 'Le texte sacré le dit.'], 1)).toEqual([]);
+  });
+
+  it('note une prémisse enregistrée qui contient elle-même un connecteur', () => {
+    expect(observe('Oui.', ['Dieu existe, parce que le texte sacré le dit.'], 0)).toEqual(['premise_contains_connector']);
+  });
+
+  it('ne note pas un « donc » de remplissage', () => {
+    expect(observe('Donc, euh, je ne sais pas.', [], 0)).toEqual([]);
   });
 });

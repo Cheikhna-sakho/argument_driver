@@ -232,6 +232,20 @@ function persist(outDir: string, result: CaseResult, system: string) {
 
 // Résumé lu par l'API pour afficher la dernière référence. Un run est « complet » s'il porte sur
 // tous les cas, sans erreur d'infrastructure.
+type Meta = { lexicon?: { observations?: { type: string }[] } };
+
+// Compteurs des désaccords notés dans les TurnLog, par camp et par type
+function observationCounts(results: CaseResult[]): Record<string, Record<string, number>> {
+  const counts: Record<string, Record<string, number>> = { theist: {}, atheist: {}, neutral: {} };
+  for (const r of results) {
+    const metas = ((r as CaseResult & { turnMeta?: Meta[] }).turnMeta ?? []) as Meta[];
+    for (const o of metas.flatMap((m) => m.lexicon?.observations ?? [])) {
+      counts[r.side][o.type] = (counts[r.side][o.type] ?? 0) + 1;
+    }
+  }
+  return counts;
+}
+
 function writeSummary(outDir: string, results: CaseResult[], promptVersion: string, stamp: string) {
   const score = (side: string) => {
     const scoped = results.filter((r) => r.side === side && r.status !== 'error');
@@ -250,6 +264,7 @@ function writeSummary(outDir: string, results: CaseResult[], promptVersion: stri
         errors,
         complete: errors === 0 && !args.case,
         bySide: { theist: score('theist'), atheist: score('atheist'), neutral: score('neutral') },
+        observations: observationCounts(results),
       },
       null,
       2,
@@ -281,6 +296,16 @@ function summarize(results: CaseResult[], reps: number, outDir: string) {
     for (const [id, rs] of byCase) {
       console.log(`  ${id} : ${rs.filter((r) => r.status === 'passed').length}/${rs.length} réussi(s)`);
     }
+  }
+  const observations = observationCounts(results);
+  const types = [...new Set(Object.values(observations).flatMap((c) => Object.keys(c)))].sort();
+  if (types.length > 0) {
+    console.log('Désaccords notés (croyant / athée / neutre) :');
+    for (const t of types) {
+      console.log(`  ${t} : ${observations.theist[t] ?? 0} / ${observations.atheist[t] ?? 0} / ${observations.neutral[t] ?? 0}`);
+    }
+  } else {
+    console.log('Désaccords notés : aucun');
   }
   console.log(`Détails : ${outDir}`);
 }

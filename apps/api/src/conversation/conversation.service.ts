@@ -18,7 +18,7 @@ import {
 import { DependencyEdge, detectIssues, InferenceStatus } from '../coherence/detect-issues';
 import { buildCoherenceReport } from '../coherence/report';
 import type { Prisma } from '../generated/prisma/client';
-import { analyzeMessage, unregisteredPresuppositions } from '../lexicon/connectors';
+import { analyzeMessage, observeDisagreements, unregisteredPresuppositions } from '../lexicon/connectors';
 import { LexiconService } from '../lexicon/lexicon.service';
 import { LLM_PROVIDER, LlmProvider, LlmResponseError } from '../llm/llm-provider';
 import { ModuleMapService } from '../module-map/module-map.service';
@@ -286,6 +286,12 @@ export class ConversationService {
         decision,
         targetPremiseId: output.targetPremise.id,
       });
+      const observations = observeDisagreements({
+        analysis,
+        createdPremiseTexts: created.map((p) => p.text),
+        linksCreated: dependencyPlan.creates.length,
+        lexicon: this.lexicon.lexicon,
+      });
       const outcome = computeOutcome({
         contradiction: output.contradiction !== null,
         stepMismatch,
@@ -320,6 +326,8 @@ export class ConversationService {
               connectors: analysis.matches.map((m) => `${m.family}:${m.connector}`),
               argumentative: analysis.argumentative,
               presuppositions,
+              // Désaccords entre le message et ce que le modèle a enregistré (mesurés, jamais appliqués)
+              observations,
             },
             coherence: {
               injected: issuesBefore.map((i) => i.key),

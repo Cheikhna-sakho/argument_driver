@@ -8,6 +8,7 @@ export interface CoherenceRegistryPremise {
   stepId: string | null;
   inference: InferenceStatus;
   author?: 'user' | 'ai';
+  text?: string;
 }
 
 export interface RejectedCoherenceProposal {
@@ -24,9 +25,21 @@ export interface RejectedCoherenceProposal {
   detail: string;
 }
 
-// Un id du registre, ou un id d'étape (ex. "s3") qui désigne la prémisse de cette étape
+const sameText = (a: string, b: string) => {
+  const n = (t: string) => t.trim().toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').replace(/\.$/, '');
+  return n(a) === n(b);
+};
+
+// Un id du registre, un id d'étape (ex. "s3") qui désigne la prémisse de cette étape, ou le texte
+// exact d'une prémisse (pour une prémisse créée dans le même tour, qui n'a pas encore d'id).
+// Aucune correspondance approximative : texte identique à la casse, aux espaces et au point près.
 export function resolveRef(ref: string, registry: CoherenceRegistryPremise[]): string | null {
-  return registry.find((p) => p.id === ref)?.id ?? registry.find((p) => p.stepId === ref)?.id ?? null;
+  return (
+    registry.find((p) => p.id === ref)?.id ??
+    registry.find((p) => p.stepId === ref)?.id ??
+    registry.find((p) => p.text !== undefined && sameText(p.text, ref))?.id ??
+    null
+  );
 }
 
 export interface DependencyPlan {

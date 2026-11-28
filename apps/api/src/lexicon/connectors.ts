@@ -115,3 +115,34 @@ export function unregisteredPresuppositions(
     });
   });
 }
+
+export type ObservationType = 'connector_without_links' | 'premise_contains_connector';
+
+export interface Observation {
+  type: ObservationType;
+  detail: string;
+}
+
+// Désaccords entre le message et ce que le modèle a enregistré. Le code les note pour les mesurer ;
+// il ne crée ni ne modifie rien à partir d'eux.
+export function observeDisagreements(params: {
+  analysis: MessageAnalysis;
+  createdPremiseTexts: string[];
+  linksCreated: number;
+  lexicon: Lexicon;
+}): Observation[] {
+  const observations: Observation[] = [];
+  const linking = params.analysis.matches.filter((m) => m.family === 'premise' || m.family === 'conclusion');
+  if (params.analysis.argumentative && params.linksCreated === 0) {
+    observations.push({
+      type: 'connector_without_links',
+      detail: [...new Set(linking.map((m) => m.connector))].join(', '),
+    });
+  }
+  for (const text of params.createdPremiseTexts) {
+    if (analyzeMessage(text, params.lexicon).argumentative) {
+      observations.push({ type: 'premise_contains_connector', detail: text });
+    }
+  }
+  return observations;
+}

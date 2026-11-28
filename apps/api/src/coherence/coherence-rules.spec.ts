@@ -64,6 +64,21 @@ describe('planDependencyChanges', () => {
     expect(plan.rejected[0].rule).toBe('step_dependencies_fixed');
   });
 
+  it('résout une base créée dans le même tour par son texte exact, jamais par approximation', () => {
+    const withTexts = [
+      { ...p('rain'), author: 'user' as const, text: 'Il va pleuvoir.' },
+      { ...p('umbrella'), author: 'user' as const, text: 'Je prends un parapluie.' },
+    ];
+    const plan = planDependencyChanges({
+      ...base,
+      registry: withTexts,
+      statedAllowed: true,
+      proposals: [{ premiseId: 'umbrella', refs: [stated('il va pleuvoir'), stated('Il pleuvra.')] }],
+    });
+    expect(plan.creates).toEqual([{ premiseId: 'umbrella', baseId: 'rain', status: 'confirmed' }]);
+    expect(plan.rejected).toEqual([{ rule: 'unknown_base', detail: 'Il pleuvra.' }]);
+  });
+
   it('ignore une base inconnue', () => {
     const plan = planDependencyChanges({ ...base, proposals: [{ premiseId: 'c', refs: [inferred('zz')] }] });
     expect(plan.rejected[0].rule).toBe('unknown_base');
