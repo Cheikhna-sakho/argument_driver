@@ -26,10 +26,12 @@ const conversation = (premises: PremiseDto[], stepId: string | null = 's1'): Con
   id: 'c1',
   moduleId: 'm',
   currentStep: stepId ? { id: stepId, premise: `Prémisse de l'étape ${stepId}.`, index: 1, total: 2 } : null,
-  messages: [{ id: 'm1', role: 'assistant', content: 'Réponse ?', createdAt: '2026-01-01T00:00:00.000Z' }],
+  messages: [{ id: 'm1', role: 'assistant', content: 'Réponse ?', createdAt: '2026-01-01T00:00:00.000Z', linkConnectors: [] }],
   premises,
   coherenceIssues: [],
   report: null,
+  title: 'M',
+  steps: [],
 });
 
 // Cas minimal : un tour, la prémisse s1 doit être acceptée, un critère pour le juge
@@ -81,7 +83,7 @@ describe('runCase', () => {
     const presenting: ConversationDto = {
       ...accepted,
       premises: [...accepted.premises, premise({ id: 'p2', stepId: 's2', text: "Prémisse de l'étape s2." })],
-      messages: [{ id: 'm2', role: 'assistant', content: "« Prémisse de l'étape s2 » : l'acceptes-tu ?", createdAt: '' }],
+      messages: [{ id: 'm2', role: 'assistant', content: "« Prémisse de l'étape s2 » : l'acceptes-tu ?", createdAt: '', linkConnectors: [] }],
     };
     const result = await runCase({ ...base, conversations: fakeConversations(presenting), judge: fakeJudge(true) });
     expect(result.turns[0].verdicts.at(-1)?.criterion).toBe(

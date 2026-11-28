@@ -1,5 +1,5 @@
 import type { CoherenceIssueDto, CoherenceReportDto, PremiseDto } from '@app/shared';
-import { ISSUE_LABELS, premiseLabel } from '../lib/premises';
+import { ISSUE_LABELS, premiseLabels } from '../lib/premises';
 
 interface Props {
   report: CoherenceReportDto;
@@ -8,6 +8,7 @@ interface Props {
 
 export function CoherenceReport({ report, premises }: Props) {
   const byId = new Map(premises.map((p) => [p.id, p]));
+  const labels = premiseLabels(premises);
   const list = (ids: string[]) =>
     ids.length === 0 ? (
       <span className="muted">aucune</span>
@@ -26,7 +27,7 @@ export function CoherenceReport({ report, premises }: Props) {
         {items.map((i) => (
           <li key={i.key}>
             {ISSUE_LABELS[i.type]} :{' '}
-            {i.premiseIds.map((id) => (byId.get(id) ? premiseLabel(byId.get(id)!) : id)).join(', ')}
+            {i.premiseIds.map((id) => labels.get(id) ?? id).join(', ')}
           </li>
         ))}
       </ul>

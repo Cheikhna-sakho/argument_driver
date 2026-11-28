@@ -112,6 +112,7 @@ async function main() {
   });
 
   summarize(results, reps, outDir);
+  writeSummary(outDir, results, systemPrompt.version, stamp);
   if (args.cleanup) {
     const ids = results.map((r) => r.conversationId).filter((id): id is string => !!id);
     await prisma.conversation.deleteMany({ where: { id: { in: ids } } });
@@ -226,6 +227,33 @@ function persist(outDir: string, result: CaseResult, system: string) {
   writeFileSync(
     resolve(outDir, 'traces', `${result.caseId}_rep${result.rep}.json`),
     JSON.stringify(trace, null, 2),
+  );
+}
+
+// Résumé lu par l'API pour afficher la dernière référence. Un run est « complet » s'il porte sur
+// tous les cas, sans erreur d'infrastructure.
+function writeSummary(outDir: string, results: CaseResult[], promptVersion: string, stamp: string) {
+  const score = (side: string) => {
+    const scoped = results.filter((r) => r.side === side && r.status !== 'error');
+    return { passed: scoped.filter((r) => r.status === 'passed').length, total: scoped.length };
+  };
+  const errors = results.filter((r) => r.status === 'error').length;
+  writeFileSync(
+    resolve(outDir, 'summary.json'),
+    JSON.stringify(
+      {
+        label: args.label,
+        date: stamp,
+        promptVersion,
+        reps: Number(args.reps),
+        caseFilter: args.case ?? null,
+        errors,
+        complete: errors === 0 && !args.case,
+        bySide: { theist: score('theist'), atheist: score('atheist'), neutral: score('neutral') },
+      },
+      null,
+      2,
+    ),
   );
 }
 

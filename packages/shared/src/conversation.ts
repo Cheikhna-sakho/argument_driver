@@ -47,6 +47,8 @@ export interface MessageDto {
   role: 'user' | 'assistant';
   content: string;
   createdAt: string;
+  // Message de la personne dont un lien « dit » a été enregistré : connecteurs qui l'ont prouvé
+  linkConnectors: string[];
 }
 
 export interface CurrentStepDto {
@@ -72,9 +74,39 @@ export interface CoherenceReportDto {
   openIssues: CoherenceIssueDto[];
 }
 
+// État d'une étape de la carte, calculé par le code
+export interface StepStateDto {
+  id: string;
+  index: number;
+  premise: string;
+  dependsOn: string[];
+  state: 'done' | 'current' | 'upcoming';
+  // Statut de la prémisse de l'étape si elle est déjà au registre
+  status: PremiseStatus | null;
+  // Bases (étapes) rejetées ou suspendues qui empêchent de la déduire
+  blockedBy: { stepId: string; status: 'rejected_justified' | 'rejected_unjustified' | 'suspended' }[];
+}
+
+export interface ModuleSummaryDto {
+  id: string;
+  title: string;
+  steps: number;
+  objections: number;
+}
+
+// Résumé du dernier run d'evals complet, lu depuis evals/results/<run>/summary.json
+export interface EvalReferenceDto {
+  label: string;
+  date: string;
+  promptVersion: string;
+  bySide: Record<'theist' | 'atheist' | 'neutral', { passed: number; total: number }>;
+}
+
 export interface ConversationDto {
   id: string;
   moduleId: string;
+  title: string;
+  steps: StepStateDto[];
   // null = chaîne terminée
   currentStep: CurrentStepDto | null;
   messages: MessageDto[];

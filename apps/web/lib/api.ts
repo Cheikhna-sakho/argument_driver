@@ -1,4 +1,10 @@
-import type { ConversationDto, PostMessageBody, TurnResponseDto } from '@app/shared';
+import type {
+  ConversationDto,
+  EvalReferenceDto,
+  ModuleSummaryDto,
+  PostMessageBody,
+  TurnResponseDto,
+} from '@app/shared';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
 
@@ -37,4 +43,6 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  currentModule: () => request<ModuleSummaryDto>('/modules/current'),
+  reference: () => request<{ reference: EvalReferenceDto | null }>('/evals/reference'),
 };

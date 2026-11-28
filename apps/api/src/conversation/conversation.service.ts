@@ -25,6 +25,7 @@ import { ModuleMapService } from '../module-map/module-map.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { SystemPromptService } from '../prompts/system-prompt.service';
 import { completeTurn, TurnOutputInvalidError } from './complete-turn';
+import { stepStates } from './step-states';
 import { buildStateBlock, buildTurnMessages } from './prompt-builder';
 import {
   computeOutcome,
@@ -40,6 +41,7 @@ const conversationInclude = {
   messages: { orderBy: { createdAt: 'asc' } },
   premises: { orderBy: { createdAt: 'asc' }, include: { dependencies: true } },
   coherenceIssues: { orderBy: { createdAt: 'asc' } },
+  turnLogs: { select: { messageId: true, meta: true } },
 } satisfies Prisma.ConversationInclude;
 
 type ConversationWithRelations = Prisma.ConversationGetPayload<{
@@ -444,17 +446,38 @@ export class ConversationService {
       status: i.status,
       raisedCount: i.raisedCount,
     }));
+    // Liens « dits » confirmés pendant un tour : on affiche, sous le message de la personne, les
+    // connecteurs qui les ont prouvés (vérifiés par le code, pas déclarés par le modèle)
+    const statedTurns = new Set(
+      c.turnLogs
+        .filter((t) => {
+          const created = (t.meta as { coherence?: { dependencies?: { created?: { status?: string }[] } } })
+            ?.coherence?.dependencies?.created;
+          return created?.some((e) => e.status === 'confirmed') ?? false;
+        })
+        .map((t) => t.messageId),
+    );
+    const linkConnectorsOf = (index: number) => {
+      const next = c.messages[index + 1];
+      if (c.messages[index].role !== 'user' || !next || !statedTurns.has(next.id)) return [];
+      return analyzeMessage(c.messages[index].content, this.lexicon.lexicon)
+        .matches.filter((m) => m.family === 'premise' || m.family === 'conclusion')
+        .map((m) => m.connector);
+    };
     return {
       id: c.id,
       moduleId: c.moduleId,
+      title: this.modules.map.title,
+      steps: stepStates(this.modules.map, c.currentStepId, premises),
       currentStep: step
         ? { id: step.id, premise: step.premise, index: index + 1, total: this.modules.map.steps.length }
         : null,
-      messages: c.messages.map((m) => ({
+      messages: c.messages.map((m, i) => ({
         id: m.id,
         role: m.role,
         content: m.content,
         createdAt: m.createdAt.toISOString(),
+        linkConnectors: [...new Set(linkConnectorsOf(i))],
       })),
       premises,
       coherenceIssues,
