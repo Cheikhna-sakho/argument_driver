@@ -1,6 +1,7 @@
 # Evals
 
-Conversations pièges rejouées sur le vrai code de l'API (`ConversationService`), puis notées.
+Conversations pièges rejouées sur le vrai code de l'API (`ConversationsService`), puis notées. Le runner est dans
+`apps/api/src/evals/runner/`.
 
 ```bash
 pnpm eval                      # 1 répétition, tous les cas

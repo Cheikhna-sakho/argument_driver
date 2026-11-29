@@ -10,10 +10,16 @@ Premier module : « Dieu existe-t-il ? ».
 ## Structure
 
 ```
-apps/api         API NestJS (port 3001)
-apps/web         Front Next.js, App Router (port 3000)
-packages/shared  Types TypeScript partagés (@app/shared)
+apps/api         API NestJS (port 3001) : un dossier et un module par domaine
+apps/web         Front Next.js, App Router (port 3000) : pages fines, écrans dans src/templates/
+packages/shared  Types et schémas partagés par l'API et le front (@app/shared)
+prompts/         Instructions système versionnées (system.<version>.md)
+lexicon/         Lexique des connecteurs argumentatifs (connectors.<version>.json)
+modules/         Cartes des modules (chaîne d'étapes et objections)
+evals/           Cas, critères et résultats des evals (voir evals/README.md)
 ```
+
+L'arborescence détaillée, les commandes et les conventions de code sont dans [CLAUDE.md](CLAUDE.md).
 
 ## Prérequis
 
@@ -36,3 +42,12 @@ Explorer la base : `pnpm db:studio`.
 - API : http://localhost:3001/health
 
 Arrêter la base : `pnpm db:down`.
+
+## Vérifier
+
+```bash
+pnpm --filter @app/api test                  # tests de l'API (Jest, sans réseau)
+pnpm --filter @app/api exec tsc --noEmit     # types de l'API
+pnpm --filter @app/web exec tsc --noEmit     # types du front
+pnpm build                                   # shared, API et front
+```
