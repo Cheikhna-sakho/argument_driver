@@ -1,8 +1,9 @@
+import { ENV_DEFAULTS } from '../common/constants/env.const';
 import { AnthropicProvider, AnthropicProviderOptions } from './anthropic.provider';
 import { AzureOpenAiProvider } from './azure-openai.provider';
 import { LLM_PROVIDER_NAMES, LlmProvider, LlmProviderName } from './llm-provider';
 
-// Lecture d'une variable d'environnement : ConfigService en prod, objet simple en test
+// Reads an environment variable: ConfigService in prod, plain object in tests
 export type EnvReader = (key: string) => string | undefined;
 
 const ANTHROPIC_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
@@ -26,7 +27,7 @@ export function createLlmProvider(env: EnvReader): LlmProvider {
   }
 
   if (name === 'anthropic') {
-    const effort = env('ANTHROPIC_EFFORT') ?? 'medium';
+    const effort = env('ANTHROPIC_EFFORT') ?? ENV_DEFAULTS.ANTHROPIC_EFFORT;
     if (!ANTHROPIC_EFFORTS.includes(effort as AnthropicProviderOptions['effort'])) {
       throw new LlmConfigError(
         `ANTHROPIC_EFFORT invalide : "${effort}" (attendu : ${ANTHROPIC_EFFORTS.join(' | ')})`,
@@ -34,7 +35,7 @@ export function createLlmProvider(env: EnvReader): LlmProvider {
     }
     return new AnthropicProvider({
       apiKey: required(env, 'ANTHROPIC_API_KEY'),
-      model: env('ANTHROPIC_MODEL') ?? 'claude-opus-5-5',
+      model: env('ANTHROPIC_MODEL') ?? ENV_DEFAULTS.ANTHROPIC_MODEL,
       effort: effort as AnthropicProviderOptions['effort'],
     });
   }

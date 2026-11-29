@@ -8,11 +8,11 @@ export interface AnthropicProviderOptions {
   effort: 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 }
 
-// Requête Anthropic, avec deux points de cache explicites :
-// 1. le prompt système (identique pour tous les appels) ;
-// 2. le dernier message de l'historique, juste avant le message du tour, qui porte le bloc
-//    <etat> volatil. Pas de cache automatique sur le dernier bloc : dans l'historique, ce message
-//    est rejoué sans <etat>, l'entrée écrite ne resservirait jamais.
+// Anthropic request, with two explicit cache breakpoints:
+// 1. the system prompt (identical for every call);
+// 2. the last history message, right before the turn message, which carries the volatile
+//    <etat> block. No automatic caching on the last block: in the history, that message
+//    is replayed without <etat>, so the written entry would never be reused.
 export function buildAnthropicRequest<T>(req: LlmRequest<T>, options: Omit<AnthropicProviderOptions, 'apiKey'>) {
   const lastHistory = req.messages.length - 2;
   const messages: Anthropic.MessageParam[] = req.messages.map((m, i) =>
@@ -38,17 +38,17 @@ export class AnthropicProvider implements LlmProvider {
 
   constructor(
     private readonly options: AnthropicProviderOptions,
-    // Injectable pour les tests
+    // Injectable for tests
     client?: Anthropic,
   ) {
     this.client = client ?? new Anthropic({ apiKey: options.apiKey });
   }
 
   async complete<T>(req: LlmRequest<T>): Promise<LlmResponse> {
-    // create() et non parse() : on veut le texte brut, la validation Zod se fait chez l'appelant
+    // create() rather than parse(): we want the raw text, Zod validation happens in the caller
     const response = await this.client.messages.create(buildAnthropicRequest(req, this.options));
 
-    // Un refus arrive en HTTP 200 : il faut le détecter nous-mêmes
+    // A refusal comes back as HTTP 200: we have to detect it ourselves
     if (response.stop_reason === 'refusal') {
       const category = response.stop_details?.category ?? 'unknown';
       throw new LlmResponseError(this.name, 'refusal', `category=${category}`);

@@ -6,7 +6,7 @@ const options = { model: 'claude-opus-5-5', effort: 'medium' as const };
 const schema = z.object({ message: z.string() });
 
 describe('buildAnthropicRequest', () => {
-  it('met en cache le prompt système et le dernier message de l’historique, pas le message du tour', () => {
+  it('caches the system prompt and the last history message, not the turn message', () => {
     const request = buildAnthropicRequest(
       {
         system: 'SYSTEM',
@@ -29,7 +29,7 @@ describe('buildAnthropicRequest', () => {
     expect(request.messages[2]).toEqual({ role: 'user', content: '<etat>…</etat> u2' });
   });
 
-  it('au premier tour, seul le prompt système porte un point de cache', () => {
+  it('on the first turn, only the system prompt carries a cache breakpoint', () => {
     const request = buildAnthropicRequest(
       { system: 'SYSTEM', schema, schemaName: 's', messages: [{ role: 'user', content: 'u1' }] },
       options,
@@ -40,7 +40,7 @@ describe('buildAnthropicRequest', () => {
 });
 
 describe('AnthropicProvider', () => {
-  it('rapporte séparément les tokens hors cache, lus et écrits en cache', async () => {
+  it('reports uncached, cache-read and cache-written tokens separately', async () => {
     const fakeClient = {
       messages: {
         create: async () => ({

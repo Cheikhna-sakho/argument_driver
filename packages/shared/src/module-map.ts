@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// Camp d'où vient une objection ; neutral = aucun camp (ex. objection sceptique)
+// Side an objection comes from; neutral = no side (e.g. skeptical objection)
 export const SideSchema = z.enum(['theist', 'atheist', 'neutral']);
 
 export const ObjectionSchema = z.object({
@@ -10,23 +10,23 @@ export const ObjectionSchema = z.object({
 });
 
 export const StepSchema = z.object({
-  // Identifiant stable, stocké dans Conversation.currentStepId
+  // Stable identifier, stored in Conversation.currentStepId
   id: z.string().min(1),
   premise: z.string().min(1),
-  // Étapes dont cette prémisse se déduit ; [] = point de départ (axiome ou affirmation de fait)
+  // Steps this premise is deduced from; [] = starting point (axiom or statement of fact)
   dependsOn: z.array(z.string()).default([]),
   objections: z.array(ObjectionSchema),
-  // true = contenu d'exemple, à remplacer
+  // true = sample content, to be replaced
   example: z.boolean().default(false),
 });
 
 export const ModuleMapSchema = z
   .object({
-    // Correspond à Conversation.moduleId
+    // Matches Conversation.moduleId
     id: z.string().min(1),
     title: z.string().min(1),
     version: z.number().int().positive(),
-    // L'ordre du tableau est l'ordre de la chaîne
+    // The array order is the chain order
     steps: z.array(StepSchema).min(1),
   })
   .superRefine((map, ctx) => {
@@ -39,7 +39,7 @@ export const ModuleMapSchema = z
       seen.add(id);
     }
 
-    // Une base doit être une étape antérieure : pas de référence en avant, donc pas de cycle
+    // A base must be an earlier step: no forward reference, hence no cycle
     const earlier = new Set<string>();
     for (const step of map.steps) {
       for (const dep of step.dependsOn) {

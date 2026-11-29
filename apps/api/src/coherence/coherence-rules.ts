@@ -1,7 +1,7 @@
 import type { DependencyEdge, DetectedIssue, InferenceStatus, IssueType } from './detect-issues';
 
-// Règles du code sur les propositions du modèle liées à la cohérence. Le modèle propose, le code
-// tranche : arêtes, contestation de la déduction, incohérences maintenues sciemment.
+// Code rules on the model's coherence-related proposals. The model proposes, the code
+// decides: edges, contesting the inference, knowingly maintained inconsistencies.
 
 export interface CoherenceRegistryPremise {
   id: string;
@@ -30,9 +30,9 @@ const sameText = (a: string, b: string) => {
   return n(a) === n(b);
 };
 
-// Un id du registre, un id d'étape (ex. "s3") qui désigne la prémisse de cette étape, ou le texte
-// exact d'une prémisse (pour une prémisse créée dans le même tour, qui n'a pas encore d'id).
-// Aucune correspondance approximative : texte identique à la casse, aux espaces et au point près.
+// A registry id, a step id (e.g. "s3") that designates that step's premise, or the exact
+// text of a premise (for a premise created in the same turn, which has no id yet).
+// No approximate matching: identical text, ignoring case, spaces and the period.
 export function resolveRef(ref: string, registry: CoherenceRegistryPremise[]): string | null {
   return (
     registry.find((p) => p.id === ref)?.id ??
@@ -43,7 +43,7 @@ export function resolveRef(ref: string, registry: CoherenceRegistryPremise[]): s
 }
 
 export interface DependencyPlan {
-  // Lien dit par la personne et vérifié : « confirmed » ; sinon « proposed », à faire confirmer
+  // Link stated by the person and verified: "confirmed"; otherwise "proposed", to be confirmed
   creates: { premiseId: string; baseId: string; status: 'proposed' | 'confirmed' }[];
   decisions: { premiseId: string; baseId: string; status: 'confirmed' | 'rejected' }[];
   rejected: RejectedCoherenceProposal[];
@@ -54,7 +54,7 @@ export function planDependencyChanges(params: {
   edges: DependencyEdge[];
   proposals: { premiseId: string; refs: { ref: string; origin: 'stated' | 'inferred' }[] }[];
   decisions: { premiseId: string; baseId: string; decision: 'confirmed' | 'rejected' }[];
-  // Le message de la personne contient un connecteur de prémisse ou de conclusion employé comme tel
+  // The person's message contains a premise or conclusion connector used as such
   statedAllowed: boolean;
 }): DependencyPlan {
   const { registry, edges } = params;
@@ -66,7 +66,7 @@ export function planDependencyChanges(params: {
 
   for (const { premiseId, refs } of params.proposals) {
     if (refs.length === 0) continue;
-    // Les dépendances des prémisses de la carte viennent de la carte
+    // Dependencies of map premises come from the map
     if (byId.get(premiseId)?.stepId) {
       plan.rejected.push({
         rule: 'step_dependencies_fixed',
@@ -80,11 +80,11 @@ export function planDependencyChanges(params: {
         plan.rejected.push({ rule: 'unknown_base', detail: ref });
         continue;
       }
-      // Ajout seulement : une arête existante (même refusée) n'est ni dupliquée ni réactivée
+      // Add only: an existing edge (even refused) is neither duplicated nor reactivated
       if (exists(premiseId, baseId)) continue;
       let status: 'proposed' | 'confirmed' = 'proposed';
       if (origin === 'stated') {
-        // Le modèle dit « lien énoncé par la personne » : le code le vérifie avant de l'enregistrer
+        // The model says "link stated by the person": the code verifies it before recording it
         if (byId.get(premiseId)?.author === 'ai') {
           plan.rejected.push({ rule: 'stated_on_ai_premise', detail: `${premiseId} <- ${baseId}` });
         } else if (!params.statedAllowed) {
@@ -119,8 +119,8 @@ export interface InferenceUpdate {
   inferenceReason: string | null;
 }
 
-// Contester la déduction suit les règles du rejet : sans motif d'abord possible, motif ensuite,
-// jamais de retour à « non contestée ». Il faut au moins une base confirmée.
+// Contesting the inference follows the rejection rules: possibly without a reason first, then a reason,
+// never back to "not contested". At least one confirmed base is required.
 export function planInferenceChanges(params: {
   registry: CoherenceRegistryPremise[];
   edges: DependencyEdge[];
@@ -157,8 +157,8 @@ export interface IssueRow {
   raisedCount: number;
 }
 
-// Une incohérence ne peut être maintenue sciemment que si elle a déjà été soulevée à un tour
-// précédent : la personne ne peut pas maintenir ce qu'elle n'a jamais vu
+// An inconsistency can only be knowingly maintained if it was already raised in an earlier
+// turn: the person cannot maintain what they have never seen
 export function validateAcknowledgements(
   keys: string[],
   rows: IssueRow[],
@@ -173,7 +173,7 @@ export function validateAcknowledgements(
   return { accepted, rejected };
 }
 
-// Problèmes à injecter dans <etat> : détectés, hors incohérences maintenues sciemment
+// Issues to inject into <etat>: the detected ones, minus knowingly maintained inconsistencies
 export function openIssues(detected: DetectedIssue[], rows: IssueRow[]): DetectedIssue[] {
   const acknowledged = new Set(rows.filter((r) => r.status === 'acknowledged').map((r) => r.key));
   return detected.filter((i) => !acknowledged.has(i.key));
@@ -185,11 +185,11 @@ export interface IssueReconciliation {
   refresh: DetectedIssue[];
   resolve: string[];
   acknowledge: string[];
-  // Problème qui était le sujet du tour : son compteur augmente
+  // Issue that was the subject of the turn: its counter goes up
   raised: string | null;
 }
 
-// Met la mémoire des problèmes à jour après le tour, à partir des problèmes recalculés
+// Updates the issue memory after the turn, from the recomputed issues
 export function reconcileIssues(params: {
   rows: IssueRow[];
   detected: DetectedIssue[];

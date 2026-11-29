@@ -9,7 +9,7 @@ import { LLM_PROVIDER } from './llm-provider';
     {
       provide: LLM_PROVIDER,
       inject: [ConfigService],
-      // Exécuté au démarrage : une config invalide empêche l'API de démarrer
+      // Runs at startup: an invalid config prevents the API from starting
       useFactory: (config: ConfigService) => createLlmProvider((key) => config.get<string>(key)),
     },
   ],

@@ -10,7 +10,7 @@
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
     "test": "jest",
-    "eval": "nest build && node dist/eval/run-evals.js"
+    "eval": "nest build && node dist/evals/runner/run-evals.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0",

@@ -1,7 +1,7 @@
 import { config } from 'dotenv';
 import { defineConfig } from 'prisma/config';
 
-// Un seul .env, à la racine du monorepo (les scripts tournent depuis apps/api)
+// A single .env, at the monorepo root (scripts run from apps/api)
 config({ path: '../../.env' });
 
 export default defineConfig({

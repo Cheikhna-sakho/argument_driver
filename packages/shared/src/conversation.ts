@@ -9,7 +9,7 @@ export type PremiseStatus = (typeof PREMISE_STATUSES)[number];
 
 export type PremiseAuthor = 'user' | 'ai';
 
-// stated : dite par la personne ; implicit : prémisse cachée relevée par l'IA ; factual : affirmation de fait
+// stated: said by the person; implicit: hidden premise raised by the AI; factual: statement of fact
 export const PREMISE_KINDS = ['stated', 'implicit', 'factual'] as const;
 export type PremiseKind = (typeof PREMISE_KINDS)[number];
 
@@ -20,14 +20,14 @@ export interface PremiseDto {
   id: string;
   text: string;
   author: PremiseAuthor;
-  // null pour une prémisse issue de la carte du module
+  // null for a premise that comes from the module map
   kind: PremiseKind | null;
   status: PremiseStatus;
   reason: string | null;
   parentId: string | null;
   stepId: string | null;
   retracted: boolean;
-  // Bases de cette prémisse ; seules les arêtes confirmées comptent pour la cohérence
+  // Bases of this premise; only confirmed edges count for coherence
   dependsOn: { baseId: string; status: DependencyStatus }[];
   inference: InferenceStatus;
   inferenceReason: string | null;
@@ -47,21 +47,21 @@ export interface MessageDto {
   role: 'user' | 'assistant';
   content: string;
   createdAt: string;
-  // Message de la personne dont un lien « dit » a été enregistré : connecteurs qui l'ont prouvé
+  // Person's message for which a "stated" link was recorded: the connectors that proved it
   linkConnectors: string[];
 }
 
 export interface CurrentStepDto {
   id: string;
   premise: string;
-  // Position dans la chaîne, à partir de 1
+  // Position in the chain, starting at 1
   index: number;
   total: number;
 }
 
-// Bilan de cohérence, calculé par le code en fin de chaîne. Cohérent ne veut pas dire vrai :
-// il dit si les positions tiennent ensemble, pas si elles sont vraies.
-// Élément de « ce qui a été soulevé en chemin » : texte fixe rempli par le code
+// Coherence report, computed by the code at the end of the chain. Coherent does not mean true:
+// it says whether the positions hold together, not whether they are true.
+// Item of « ce qui a été soulevé en chemin »: fixed text filled in by the code
 export interface RaisedItemDto {
   kind: 'hidden_premise' | 'contradiction' | 'coherence_issue' | 'contested_inference' | 'axioms';
   title: string;
@@ -71,13 +71,13 @@ export interface RaisedItemDto {
 }
 
 export interface CoherenceReportDto {
-  // Bilan provisoire tant que la chaîne n'est pas terminée
+  // Provisional report while the chain is not finished
   provisional: boolean;
-  // Aucune incohérence ouverte ni maintenue sciemment
+  // No open or knowingly maintained inconsistency
   coherent: boolean;
-  // « Ce qui en découle » : phrases fixes remplies à partir du graphe, et une mise en garde
+  // « Ce qui en découle »: fixed sentences filled in from the graph, plus a warning
   consequences: { sentences: string[]; note: string | null };
-  // Prémisses acceptées sans base confirmée : points de départ non démontrés
+  // Premises accepted without a confirmed base: undemonstrated starting points
   axioms: string[];
   raised: RaisedItemDto[];
   accepted: string[];
@@ -86,22 +86,22 @@ export interface CoherenceReportDto {
   suspended: string[];
   retracted: string[];
   contestedInferences: { premiseId: string; justified: boolean; reason: string | null }[];
-  // Incohérences que la personne maintient sciemment
+  // Inconsistencies the person knowingly maintains
   acknowledgedIssues: CoherenceIssueDto[];
   resolvedIssues: CoherenceIssueDto[];
   openIssues: CoherenceIssueDto[];
 }
 
-// État d'une étape de la carte, calculé par le code
+// State of a map step, computed by the code
 export interface StepStateDto {
   id: string;
   index: number;
   premise: string;
   dependsOn: string[];
   state: 'done' | 'current' | 'upcoming';
-  // Statut de la prémisse de l'étape si elle est déjà au registre
+  // Status of the step premise if it is already in the registry
   status: PremiseStatus | null;
-  // Bases (étapes) rejetées ou suspendues qui empêchent de la déduire
+  // Bases (steps) rejected or suspended that prevent deducing it
   blockedBy: { stepId: string; status: 'rejected_justified' | 'rejected_unjustified' | 'suspended' }[];
 }
 
@@ -112,7 +112,7 @@ export interface ModuleSummaryDto {
   objections: number;
 }
 
-// Résumé du dernier run d'evals complet, lu depuis evals/results/<run>/summary.json
+// Summary of the last complete eval run, read from evals/results/<run>/summary.json
 export interface EvalReferenceDto {
   label: string;
   date: string;
@@ -125,12 +125,12 @@ export interface ConversationDto {
   moduleId: string;
   title: string;
   steps: StepStateDto[];
-  // null = chaîne terminée
+  // null = chain finished
   currentStep: CurrentStepDto | null;
   messages: MessageDto[];
   premises: PremiseDto[];
   coherenceIssues: CoherenceIssueDto[];
-  // Calculé par le code ; provisoire tant que la chaîne n'est pas terminée
+  // Computed by the code; provisional while the chain is not finished
   report: CoherenceReportDto;
 }
 
@@ -139,10 +139,13 @@ export interface TurnResponseDto {
   turn: {
     outcome: string;
     contradiction: { premiseId: string; explanation: string } | null;
-    // Prémisse visée par la question finale, résolue par le code (null si introuvable)
+    // Premise targeted by the final question, resolved by the code (null if not found)
     targetPremiseId: string | null;
   };
 }
+
+// Longest message a person can send, in characters: checked by the API, enforced by the composer
+export const MESSAGE_MAX_LENGTH = 4000;
 
 export interface PostMessageBody {
   content: string;

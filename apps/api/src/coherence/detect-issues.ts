@@ -1,7 +1,7 @@
 import type { PremiseStatus } from '@app/shared';
 
-// Contrôle de cohérence structurelle : calculé par le code à partir du graphe des
-// dépendances et des statuts. Seules les arêtes confirmées comptent.
+// Structural coherence check: computed by the code from the dependency graph and the
+// statuses. Only confirmed edges count.
 
 export type InferenceStatus = 'unchallenged' | 'contested_justified' | 'contested_unjustified';
 export type DependencyStatus = 'proposed' | 'confirmed' | 'rejected';
@@ -18,7 +18,7 @@ export interface DependencyEdge {
   status: DependencyStatus;
 }
 
-// Ordre = priorité : un seul sujet par message
+// Order = priority: a single subject per message
 export const ISSUE_TYPES = [
   'dependency_cycle',
   'broken_dependency',
@@ -28,10 +28,10 @@ export const ISSUE_TYPES = [
 export type IssueType = (typeof ISSUE_TYPES)[number];
 
 export interface DetectedIssue {
-  // Identité stable d'un tour à l'autre
+  // Stable identity from one turn to the next
   key: string;
   type: IssueType;
-  // Règles 1 à 3 : [conclusion, ...bases en cause] ; cycle : les prémisses du cycle
+  // Rules 1 to 3: [conclusion, ...bases involved]; cycle: the premises of the cycle
   premiseIds: string[];
 }
 
@@ -61,11 +61,11 @@ export function detectIssues(premises: CoherencePremise[], edges: DependencyEdge
     const rejectedBases = bases.filter((b) => isRejected(b.status));
     const suspendedBases = bases.filter((b) => b.status === 'suspended');
 
-    // 1. Conclusion acceptée alors qu'une de ses bases est rejetée
+    // 1. Conclusion accepted while one of its bases is rejected
     if (p.status === 'accepted' && rejectedBases.length > 0) {
       issues.push(issue('broken_dependency', p.id, rejectedBases));
     }
-    // 2. Conclusion rejetée alors que toutes ses bases sont acceptées, sans contester la déduction
+    // 2. Conclusion rejected while all its bases are accepted, without contesting the inference
     if (
       isRejected(p.status) &&
       bases.every((b) => b.status === 'accepted') &&
@@ -73,7 +73,7 @@ export function detectIssues(premises: CoherencePremise[], edges: DependencyEdge
     ) {
       issues.push(issue('rejected_conclusion', p.id, bases));
     }
-    // 3. Une base est suspendue mais la conclusion est tranchée (dans un sens ou dans l'autre)
+    // 3. A base is suspended but the conclusion is settled (one way or the other)
     if (
       (p.status === 'accepted' || isRejected(p.status)) &&
       suspendedBases.length > 0 &&
@@ -90,8 +90,8 @@ function issue(type: IssueType, premiseId: string, bases: CoherencePremise[]): D
   return { key: `${type}:${premiseId}`, type, premiseIds: [premiseId, ...bases.map((b) => b.id)] };
 }
 
-// Composantes fortement connexes (Tarjan) : un cycle = composante de taille > 1,
-// ou prémisse qui dépend d'elle-même
+// Strongly connected components (Tarjan): a cycle = a component of size > 1,
+// or a premise that depends on itself
 export function findCycles(edges: Pick<DependencyEdge, 'premiseId' | 'baseId'>[]): string[][] {
   const graph = new Map<string, string[]>();
   for (const e of edges) {

@@ -7,9 +7,9 @@ import {
   RaisedItemDto,
 } from '@app/shared';
 
-// Bilan déterministe. Aucun texte du modèle : toutes les phrases sont fixes et remplies par le
-// code à partir du registre et du graphe. Il dit si les positions tiennent ensemble, pas si elles
-// sont vraies.
+// Deterministic report. No model text: every sentence is fixed and filled in by the code
+// from the registry and the graph. It says whether the positions hold together, not whether
+// they are true.
 
 const ISSUE_TITLES: Record<CoherenceIssueDto['type'], string> = {
   dependency_cycle: 'Raisonnement circulaire',
@@ -28,7 +28,7 @@ const isRejected = (p: PremiseDto) => p.status === 'rejected_justified' || p.sta
 const confirmedBases = (p: PremiseDto) => p.dependsOn.filter((d) => d.status === 'confirmed').map((d) => d.baseId);
 
 export interface ReportContext {
-  // Prémisses désignées par une contradiction au cours de la conversation (dans l'ordre)
+  // Premises targeted by a contradiction during the conversation (in order)
   contradictedIds: string[];
   finished: boolean;
 }
@@ -87,7 +87,7 @@ export function buildConsequences(premises: PremiseDto[]): CoherenceReportDto['c
     }
   }
 
-  // Ce sur quoi s'appuient les rejets motivés
+  // What the justified rejections rely on
   for (const p of premises.filter((x) => x.status === 'rejected_justified')) {
     const reasons = premises.filter((x) => x.parentId === p.id);
     if (reasons.length === 0) continue;
@@ -108,7 +108,7 @@ export function buildConsequences(premises: PremiseDto[]): CoherenceReportDto['c
   };
 }
 
-// Prémisses acceptées sans base confirmée : points de départ admis sans démonstration
+// Premises accepted without a confirmed base: starting points admitted without demonstration
 export function axiomIds(premises: PremiseDto[]): string[] {
   return premises.filter((p) => p.status === 'accepted' && confirmedBases(p).length === 0).map((p) => p.id);
 }

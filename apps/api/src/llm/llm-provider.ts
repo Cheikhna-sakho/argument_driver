@@ -8,17 +8,17 @@ export interface LlmMessage {
 export interface LlmRequest<T> {
   system: string;
   messages: LlmMessage[];
-  // Forme JSON attendue : contraint la sortie côté API, la validation reste à l'appelant
+  // Expected JSON shape: constrains the output on the API side, validation stays with the caller
   schema: z.ZodType<T>;
   schemaName: string;
 }
 
 export interface LlmResponse {
-  // JSON brut renvoyé par le modèle, NON validé
+  // Raw JSON returned by the model, NOT validated
   rawText: string;
   model: string;
-  // inputTokens : entrée hors cache (convention Anthropic) ; les tokens lus ou écrits en cache
-  // sont comptés à part, pour un coût juste
+  // inputTokens: uncached input (Anthropic convention); tokens read from or written to the cache
+  // are counted separately, for an accurate cost
   usage: { inputTokens: number; outputTokens: number; cacheReadTokens: number; cacheWriteTokens: number };
 }
 
@@ -30,10 +30,10 @@ export interface LlmProvider {
 export const LLM_PROVIDER_NAMES = ['anthropic', 'azure-openai'] as const;
 export type LlmProviderName = (typeof LLM_PROVIDER_NAMES)[number];
 
-// Token d'injection Nest (une interface n'existe pas à l'exécution)
+// Nest injection token (an interface does not exist at runtime)
 export const LLM_PROVIDER = Symbol('LLM_PROVIDER');
 
-// Le modèle a répondu, mais pas de façon exploitable (refus, réponse tronquée, vide)
+// The model answered, but not in a usable way (refusal, truncated or empty response)
 export class LlmResponseError extends Error {
   constructor(
     readonly provider: LlmProviderName,

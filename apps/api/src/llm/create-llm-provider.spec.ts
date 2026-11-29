@@ -18,38 +18,38 @@ const azureEnv = {
 const reader = (vars: Record<string, string>) => (key: string) => vars[key];
 
 describe('createLlmProvider', () => {
-  it('choisit Anthropic quand LLM_PROVIDER=anthropic', () => {
+  it('picks Anthropic when LLM_PROVIDER=anthropic', () => {
     const provider = createLlmProvider(reader(anthropicEnv));
     expect(provider).toBeInstanceOf(AnthropicProvider);
     expect(provider.name).toBe('anthropic');
   });
 
-  it('choisit Azure OpenAI quand LLM_PROVIDER=azure-openai', () => {
+  it('picks Azure OpenAI when LLM_PROVIDER=azure-openai', () => {
     const provider = createLlmProvider(reader(azureEnv));
     expect(provider).toBeInstanceOf(AzureOpenAiProvider);
     expect(provider.name).toBe('azure-openai');
   });
 
-  it('refuse un provider inconnu', () => {
+  it('refuses an unknown provider', () => {
     expect(() => createLlmProvider(reader({ LLM_PROVIDER: 'mistral' }))).toThrow(LlmConfigError);
   });
 
-  it('refuse une variable LLM_PROVIDER absente', () => {
+  it('refuses a missing LLM_PROVIDER variable', () => {
     expect(() => createLlmProvider(reader({}))).toThrow(/LLM_PROVIDER invalide/);
   });
 
-  it('nomme la clé manquante (Anthropic)', () => {
+  it('names the missing key (Anthropic)', () => {
     expect(() => createLlmProvider(reader({ LLM_PROVIDER: 'anthropic' }))).toThrow(
       /ANTHROPIC_API_KEY/,
     );
   });
 
-  it('nomme la variable manquante (Azure)', () => {
+  it('names the missing variable (Azure)', () => {
     const { AZURE_OPENAI_DEPLOYMENT, ...incomplete } = azureEnv;
     expect(() => createLlmProvider(reader(incomplete))).toThrow(/AZURE_OPENAI_DEPLOYMENT/);
   });
 
-  it('refuse un effort Anthropic invalide', () => {
+  it('refuses an invalid Anthropic effort', () => {
     expect(() =>
       createLlmProvider(reader({ ...anthropicEnv, ANTHROPIC_EFFORT: 'turbo' })),
     ).toThrow(/ANTHROPIC_EFFORT/);

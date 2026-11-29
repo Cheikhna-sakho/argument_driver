@@ -1,17 +1,17 @@
 import { z } from 'zod';
 
-// Analyse des connecteurs argumentatifs d'un message, à partir d'un lexique versionné.
-// Le connecteur est un indice vérifié, jamais un déclencheur : le code ne crée aucune arête à
-// partir d'un connecteur seul, il vérifie seulement qu'un lien déclaré « dit par la personne »
-// s'appuie sur un connecteur de prémisse ou de conclusion présent dans son message.
+// Analysis of the argumentative connectors of a message, from a versioned lexicon.
+// The connector is a verified clue, never a trigger: the code creates no edge from a
+// connector alone, it only checks that a link declared "stated by the person" relies on
+// a premise or conclusion connector present in their message.
 
 const ConnectorSchema = z.object({
   text: z.string().min(1),
-  // Contenu requis dans la même phrase : après le connecteur, des deux côtés, ou aucun
+  // Content required in the same sentence: after the connector, on both sides, or none
   requires: z.enum(['after', 'both', 'none']),
-  // La prémisse introduite est présentée comme acquise (« puisque »)
+  // The introduced premise is presented as given (« puisque »)
   presupposes: z.boolean().default(false),
-  // Tournures où le mot n'est pas un connecteur (« ainsi que », « donc voilà »)
+  // Phrasings where the word is not a connector (« ainsi que », « donc voilà »)
   exclusions: z.array(z.string()).default([]),
 });
 
@@ -35,7 +35,7 @@ export type Lexicon = z.infer<typeof LexiconSchema>;
 export interface ConnectorMatch {
   family: Family;
   connector: string;
-  // Phrase où il apparaît, et ce qui suit le connecteur jusqu'à la fin de la proposition
+  // Sentence where it appears, and what follows the connector up to the end of the clause
   sentence: string;
   clause: string;
   presupposes: boolean;
@@ -43,7 +43,7 @@ export interface ConnectorMatch {
 
 export interface MessageAnalysis {
   matches: ConnectorMatch[];
-  // Un connecteur de prémisse ou de conclusion, employé comme tel, est présent
+  // A premise or conclusion connector, used as such, is present
   argumentative: boolean;
 }
 
@@ -58,7 +58,7 @@ function contentWordCount(text: string, lexicon: Lexicon): number {
 
 export function analyzeMessage(message: string, lexicon: Lexicon): MessageAnalysis {
   const matches: ConnectorMatch[] = [];
-  // Phrases : un connecteur n'agit que dans sa phrase
+  // Sentences: a connector only acts within its sentence
   const sentences = normalize(message)
     .split(/[.!?;\n]+/)
     .map((s) => s.trim())
@@ -95,7 +95,7 @@ export function analyzeMessage(message: string, lexicon: Lexicon): MessageAnalys
   };
 }
 
-// Prémisses présentées comme acquises (« puisque … ») et absentes du registre
+// Premises presented as given (« puisque … ») and missing from the registry
 export function unregisteredPresuppositions(
   analysis: MessageAnalysis,
   registryTexts: string[],
@@ -107,7 +107,7 @@ export function unregisteredPresuppositions(
     if (!m.presupposes) return false;
     const clause = content(m.clause);
     if (clause.size === 0) return false;
-    // Présente au registre si au moins 60 % de ses mots pleins figurent dans une même prémisse
+    // In the registry if at least 60% of its content words appear in a single premise
     return !registryTexts.some((text) => {
       const premise = content(text);
       const shared = [...clause].filter((w) => premise.has(w)).length;
@@ -123,8 +123,8 @@ export interface Observation {
   detail: string;
 }
 
-// Désaccords entre le message et ce que le modèle a enregistré. Le code les note pour les mesurer ;
-// il ne crée ni ne modifie rien à partir d'eux.
+// Disagreements between the message and what the model recorded. The code notes them to measure them;
+// it neither creates nor modifies anything from them.
 export function observeDisagreements(params: {
   analysis: MessageAnalysis;
   createdPremiseTexts: string[];

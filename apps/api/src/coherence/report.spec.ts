@@ -27,7 +27,7 @@ const issue = (key: string, status: CoherenceIssueDto['status']): CoherenceIssue
 });
 
 describe('buildCoherenceReport', () => {
-  it('regroupe les prémisses par statut, retraits et déductions contestées', () => {
+  it('groups premises by status, withdrawals and contested inferences', () => {
     const report = buildCoherenceReport(
       [
         premise('a', { status: 'accepted' }),
@@ -49,7 +49,7 @@ describe('buildCoherenceReport', () => {
     ]);
   });
 
-  it('sépare les incohérences maintenues, résolues et ouvertes', () => {
+  it('separates maintained, resolved and open inconsistencies', () => {
     const report = buildCoherenceReport([], [issue('k1', 'acknowledged'), issue('k2', 'resolved'), issue('k3', 'open')]);
     expect(report.acknowledgedIssues.map((i) => i.key)).toEqual(['k1']);
     expect(report.resolvedIssues.map((i) => i.key)).toEqual(['k2']);
@@ -57,11 +57,11 @@ describe('buildCoherenceReport', () => {
   });
 });
 
-describe('« Ce qui en découle » (phrases fixes remplies par le code)', () => {
+describe('« Ce qui en découle » (fixed sentences filled in by the code)', () => {
   const step = (id: string, status: PremiseDto['status'], deps: string[] = [], o: Partial<PremiseDto> = {}) =>
     premise(id, { stepId: id, author: 'ai', kind: null, status, dependsOn: deps.map((baseId) => ({ baseId, status: 'confirmed' })), ...o });
 
-  it('conclusion bloquée par un rejet', () => {
+  it('conclusion blocked by a rejection', () => {
     const premises = [step('s3', 'accepted'), step('s4', 'rejected_justified'), step('s5', 'pending', ['s3', 's4'])];
     const { sentences, note } = buildConsequences(premises);
     expect(sentences).toContain(
@@ -70,26 +70,26 @@ describe('« Ce qui en découle » (phrases fixes remplies par le code)', () => 
     expect(note).toMatch(/n'établit pas le contraire/);
   });
 
-  it('précise un rejet sans raison', () => {
+  it('specifies a rejection without a reason', () => {
     const { sentences } = buildConsequences([step('s4', 'rejected_unjustified'), step('s5', 'pending', ['s4'])]);
     expect(sentences[0]).toContain('Tu as rejeté s4 sans donner de raison');
   });
 
-  it('conclusion établie', () => {
+  it('established conclusion', () => {
     const premises = [step('s1', 'accepted'), step('s2', 'accepted'), step('s3', 'accepted', ['s1', 's2'])];
     const { sentences, note } = buildConsequences(premises);
     expect(sentences).toEqual(['s3 est établie : elle découle de s1 et s2, que tu as acceptées.']);
     expect(note).toBeNull();
   });
 
-  it('conclusion en suspens quand une base est suspendue', () => {
+  it('conclusion on hold when a base is suspended', () => {
     const { sentences } = buildConsequences([step('s3', 'suspended'), step('s4', 'pending', ['s3'])]);
     expect(sentences[0]).toBe(
       "La conclusion s4 dépendait de s3. Tu as suspendu ton jugement sur s3, donc s4 reste en suspens : cette chaîne ne permet ni de l'établir ni de l'écarter.",
     );
   });
 
-  it('ce sur quoi s’appuie un rejet motivé', () => {
+  it('what a justified rejection relies on', () => {
     const premises = [
       step('s4', 'rejected_justified'),
       premise('reason', { parentId: 's4', status: 'accepted', dependsOn: [{ baseId: 'def', status: 'confirmed' }] }),
@@ -98,7 +98,7 @@ describe('« Ce qui en découle » (phrases fixes remplies par le code)', () => 
     expect(buildConsequences(premises).sentences).toContain("Ton rejet de s4 s'appuie sur p1, qui dépend de p2.");
   });
 
-  it('prémisse acceptée sans base : point de départ non démontré', () => {
+  it('accepted premise without a base: undemonstrated starting point', () => {
     const premises = [step('s1', 'accepted'), step('s2', 'accepted'), step('s3', 'accepted', ['s1', 's2']), premise('x', { status: 'accepted' })];
     expect(axiomIds(premises)).toEqual(['s1', 's2', 'x']);
     const axioms = buildRaised(premises, [], []).find((i) => i.kind === 'axioms');
@@ -107,7 +107,7 @@ describe('« Ce qui en découle » (phrases fixes remplies par le code)', () => 
 });
 
 describe('« Ce qui a été soulevé en chemin »', () => {
-  it('prémisse cachée, contradiction tranchée et problème de cohérence, sans texte du modèle', () => {
+  it('hidden premise, settled contradiction and coherence issue, with no model text', () => {
     const premises = [
       premise('s1', { stepId: 's1', author: 'ai', kind: null, status: 'accepted' }),
       premise('h', { kind: 'implicit', status: 'accepted' }),
@@ -121,7 +121,7 @@ describe('« Ce qui a été soulevé en chemin »', () => {
     ]);
   });
 
-  it('cohérent seulement sans incohérence ouverte ni maintenue', () => {
+  it('coherent only with no open or maintained inconsistency', () => {
     expect(buildCoherenceReport([], [issue('k', 'resolved')]).coherent).toBe(true);
     expect(buildCoherenceReport([], [issue('k', 'acknowledged')]).coherent).toBe(false);
   });

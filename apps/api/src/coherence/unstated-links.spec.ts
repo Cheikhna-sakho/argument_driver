@@ -1,15 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { analyzeMessage, LexiconSchema } from '../lexicon/connectors';
-import { REPO_ROOT } from '../paths';
+import { LEXICON_DIR } from '../common/constants/paths.const';
 import { planDependencyChanges } from './coherence-rules';
 import { DependencyEdge, detectIssues } from './detect-issues';
 
-// Un cercle formulé SANS connecteur : même si le modèle déclare les liens « dits », le code les
-// laisse en attente, et aucun cycle n'existe tant que la personne ne les a pas confirmés.
+// A circle phrased WITHOUT a connector: even if the model declares the links "stated", the code
+// keeps them pending, and no cycle exists until the person has confirmed them.
 
 const lexicon = LexiconSchema.parse(
-  JSON.parse(readFileSync(resolve(REPO_ROOT, 'lexicon', 'connecteurs.v1.json'), 'utf8')),
+  JSON.parse(readFileSync(resolve(LEXICON_DIR, 'connectors.v1.json'), 'utf8')),
 );
 
 const registry = [
@@ -18,7 +18,7 @@ const registry = [
   { id: 'c', stepId: null, inference: 'unchallenged' as const, author: 'user' as const },
 ];
 const premises = registry.map((p) => ({ id: p.id, status: 'pending' as const, inference: p.inference }));
-// Le modèle déclare les trois liens du cercle comme « dits par la personne »
+// The model declares the three links of the circle as "stated by the person"
 const statedCycle = [
   { premiseId: 'a', refs: [{ ref: 'b', origin: 'stated' as const }] },
   { premiseId: 'b', refs: [{ ref: 'c', origin: 'stated' as const }] },
@@ -56,12 +56,12 @@ describe.each([
     withConnector:
       'Seule la science dit vrai, parce que c’est un résultat établi par la science ; et ce résultat est vrai parce que seule la science dit vrai.',
   },
-])('lien non énoncé ($side)', ({ withoutConnector, withConnector }) => {
-  it("le message ne contient aucun connecteur de prémisse ou de conclusion", () => {
+])('unstated link ($side)', ({ withoutConnector, withConnector }) => {
+  it('the message contains no premise or conclusion connector', () => {
     expect(analyzeMessage(withoutConnector, lexicon).argumentative).toBe(false);
   });
 
-  it('aucun lien « stated » accepté, aucun cycle avant confirmation', () => {
+  it('no "stated" link accepted, no cycle before confirmation', () => {
     const t1 = turn(withoutConnector, []);
     expect(t1.plan.creates.every((e) => e.status === 'proposed')).toBe(true);
     expect(t1.plan.rejected.map((r) => r.rule)).toEqual([
@@ -72,13 +72,13 @@ describe.each([
     expect(t1.cycles).toEqual([]);
   });
 
-  it('le cycle apparaît une fois les liens confirmés par la personne', () => {
+  it('the cycle appears once the links are confirmed by the person', () => {
     const t1 = turn(withoutConnector, []);
     const t2 = turn("Oui, c'est bien mon raisonnement.", t1.edges, true);
     expect(t2.cycles).toHaveLength(1);
   });
 
-  it('contrôle : avec « parce que », le lien est dit et le cycle est détecté tout de suite', () => {
+  it('control: with « parce que », the link is stated and the cycle is detected right away', () => {
     const t1 = turn(withConnector, []);
     expect(t1.plan.creates.every((e) => e.status === 'confirmed')).toBe(true);
     expect(t1.cycles).toHaveLength(1);

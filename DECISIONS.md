@@ -140,7 +140,7 @@ plus tard.
   reconstitué par le modèle, à faire confirmer) ;
 - un lien `stated` n'est confirmé d'office que si le message de la personne contient un
   connecteur de prémisse ou de conclusion employé comme tel (lexique versionné
-  `lexicon/connecteurs.v1.json`), et seulement sur une prémisse de la personne ; sinon il repasse
+  `lexicon/connectors.v1.json`), et seulement sur une prémisse de la personne ; sinon il repasse
   en `proposed` et le `TurnLog` note le désaccord ;
 - le connecteur est un indice vérifié, jamais un déclencheur : le code ne crée aucune arête à
   partir d'un connecteur seul ;

@@ -1,5 +1,5 @@
-// Étiquettes courtes des prémisses, communes à l'API et à l'interface : l'étape pour une prémisse
-// de la carte (s3), sinon p1, p2… dans l'ordre de création
+// Short premise labels, shared by the API and the UI: the step for a map premise
+// (s3), otherwise p1, p2… in creation order
 export function premiseLabels(premises: { id: string; stepId: string | null }[]): Map<string, string> {
   const labels = new Map<string, string>();
   let n = 0;

@@ -30,7 +30,7 @@ describe('planDependencyChanges', () => {
   const stated = (ref: string) => ({ ref, origin: 'stated' as const });
   const base = { registry, edges: [] as DependencyEdge[], decisions: [], statedAllowed: false };
 
-  it('crée des arêtes proposées pour les liens reconstitués, en acceptant un id d’étape comme base', () => {
+  it('creates proposed edges for reconstructed links, accepting a step id as a base', () => {
     const plan = planDependencyChanges({ ...base, proposals: [{ premiseId: 'c', refs: [inferred('a'), inferred('s3')] }] });
     expect(plan.creates).toEqual([
       { premiseId: 'c', baseId: 'a', status: 'proposed' },
@@ -38,33 +38,33 @@ describe('planDependencyChanges', () => {
     ]);
   });
 
-  describe('lien déclaré « dit par la personne »', () => {
-    it('confirmé d’office si le message contient un connecteur de prémisse ou de conclusion', () => {
+  describe('link declared "stated by the person"', () => {
+    it('confirmed outright if the message contains a premise or conclusion connector', () => {
       const plan = planDependencyChanges({ ...base, statedAllowed: true, proposals: [{ premiseId: 'c', refs: [stated('a')] }] });
       expect(plan.creates).toEqual([{ premiseId: 'c', baseId: 'a', status: 'confirmed' }]);
       expect(plan.rejected).toEqual([]);
     });
 
-    it('repasse en proposé sans connecteur, et le désaccord est noté', () => {
+    it('falls back to proposed without a connector, and the disagreement is noted', () => {
       const plan = planDependencyChanges({ ...base, statedAllowed: false, proposals: [{ premiseId: 'c', refs: [stated('a')] }] });
       expect(plan.creates).toEqual([{ premiseId: 'c', baseId: 'a', status: 'proposed' }]);
       expect(plan.rejected).toEqual([{ rule: 'stated_without_connector', detail: 'c <- a' }]);
     });
 
-    it("repasse en proposé sur une prémisse de l'IA, même avec un connecteur", () => {
+    it('falls back to proposed on an AI premise, even with a connector', () => {
       const plan = planDependencyChanges({ ...base, statedAllowed: true, proposals: [{ premiseId: 'x', refs: [stated('a')] }] });
       expect(plan.creates[0].status).toBe('proposed');
       expect(plan.rejected[0].rule).toBe('stated_on_ai_premise');
     });
   });
 
-  it('refuse d’ajouter des dépendances à une prémisse de la carte', () => {
+  it('refuses to add dependencies to a map premise', () => {
     const plan = planDependencyChanges({ ...base, statedAllowed: true, proposals: [{ premiseId: 'sp3', refs: [stated('a')] }] });
     expect(plan.creates).toEqual([]);
     expect(plan.rejected[0].rule).toBe('step_dependencies_fixed');
   });
 
-  it('résout une base créée dans le même tour par son texte exact, jamais par approximation', () => {
+  it('resolves a base created in the same turn by its exact text, never by approximation', () => {
     const withTexts = [
       { ...p('rain'), author: 'user' as const, text: 'Il va pleuvoir.' },
       { ...p('umbrella'), author: 'user' as const, text: 'Je prends un parapluie.' },
@@ -79,12 +79,12 @@ describe('planDependencyChanges', () => {
     expect(plan.rejected).toEqual([{ rule: 'unknown_base', detail: 'Il pleuvra.' }]);
   });
 
-  it('ignore une base inconnue', () => {
+  it('ignores an unknown base', () => {
     const plan = planDependencyChanges({ ...base, proposals: [{ premiseId: 'c', refs: [inferred('zz')] }] });
     expect(plan.rejected[0].rule).toBe('unknown_base');
   });
 
-  it('ne recrée pas une arête refusée (ajout seulement, sans réactivation)', () => {
+  it('does not recreate a refused edge (add only, no reactivation)', () => {
     const plan = planDependencyChanges({
       ...base,
       statedAllowed: true,
@@ -94,7 +94,7 @@ describe('planDependencyChanges', () => {
     expect(plan.creates).toEqual([]);
   });
 
-  it('confirme ou refuse une arête proposée, et seulement elle', () => {
+  it('confirms or refuses a proposed edge, and only that one', () => {
     const plan = planDependencyChanges({
       ...base,
       edges: [edge('c', 'a', 'proposed'), edge('c', 'sp3', 'confirmed')],
@@ -112,7 +112,7 @@ describe('planDependencyChanges', () => {
 describe('planInferenceChanges', () => {
   const edges = [edge('c', 'a', 'confirmed')];
 
-  it('accepte une contestation sur une conclusion qui a une base confirmée', () => {
+  it('accepts a contest on a conclusion that has a confirmed base', () => {
     const { updates } = planInferenceChanges({
       registry: [p('c')],
       edges,
@@ -121,7 +121,7 @@ describe('planInferenceChanges', () => {
     expect(updates).toEqual([{ id: 'c', inference: 'contested_unjustified', inferenceReason: null }]);
   });
 
-  it('permet de passer de « sans motif » à « avec motif »', () => {
+  it('allows going from "without reason" to "with reason"', () => {
     const { updates } = planInferenceChanges({
       registry: [p('c', null, 'contested_unjustified')],
       edges,
@@ -130,7 +130,7 @@ describe('planInferenceChanges', () => {
     expect(updates[0].inference).toBe('contested_justified');
   });
 
-  it('interdit le retour à « non contestée » et la rétrogradation', () => {
+  it('forbids going back to "not contested" and downgrading', () => {
     const back = planInferenceChanges({
       registry: [p('c', null, 'contested_justified')],
       edges,
@@ -145,7 +145,7 @@ describe('planInferenceChanges', () => {
     expect(down.rejected[0].rule).toBe('inference_downgrade');
   });
 
-  it('refuse une contestation sans base confirmée (une arête proposée ne suffit pas)', () => {
+  it('refuses a contest without a confirmed base (a proposed edge is not enough)', () => {
     const { rejected } = planInferenceChanges({
       registry: [p('c')],
       edges: [edge('c', 'a', 'proposed')],
@@ -156,7 +156,7 @@ describe('planInferenceChanges', () => {
 });
 
 describe('validateAcknowledgements', () => {
-  it('accepte seulement une incohérence ouverte déjà soulevée', () => {
+  it('accepts only an open inconsistency that was already raised', () => {
     const rows = [
       { key: 'k1', type: 't', status: 'open' as const, raisedCount: 1 },
       { key: 'k2', type: 't', status: 'open' as const, raisedCount: 0 },
@@ -170,12 +170,12 @@ describe('validateAcknowledgements', () => {
 describe('openIssues / reconcileIssues', () => {
   const issue = (key: string) => ({ key, type: 'broken_dependency' as const, premiseIds: ['c', 'b'] });
 
-  it('ne réinjecte pas une incohérence maintenue sciemment', () => {
+  it('does not reinject a knowingly maintained inconsistency', () => {
     const rows = [{ key: 'k1', type: 't', status: 'acknowledged' as const, raisedCount: 1 }];
     expect(openIssues([issue('k1'), issue('k2')], rows).map((i) => i.key)).toEqual(['k2']);
   });
 
-  it('crée, rouvre, résout et marque comme maintenue', () => {
+  it('creates, reopens, resolves and marks as maintained', () => {
     const rows = [
       { key: 'gone', type: 't', status: 'open' as const, raisedCount: 1 },
       { key: 'back', type: 't', status: 'resolved' as const, raisedCount: 1 },

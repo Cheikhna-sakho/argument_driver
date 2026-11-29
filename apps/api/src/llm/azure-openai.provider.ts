@@ -24,7 +24,7 @@ export class AzureOpenAiProvider implements LlmProvider {
 
   async complete<T>(req: LlmRequest<T>): Promise<LlmResponse> {
     const completion = await this.client.chat.completions.create({
-      // Sur Azure, "model" désigne le nom du déploiement
+      // On Azure, "model" is the deployment name
       model: this.options.deployment,
       messages: [{ role: 'system', content: req.system }, ...req.messages],
       response_format: zodResponseFormat(req.schema, req.schemaName),
@@ -46,7 +46,7 @@ export class AzureOpenAiProvider implements LlmProvider {
       rawText,
       model: completion.model,
       usage: {
-        // Azure OpenAI met en cache automatiquement ; prompt_tokens inclut les tokens en cache
+        // Azure OpenAI caches automatically; prompt_tokens includes cached tokens
         inputTokens:
           (completion.usage?.prompt_tokens ?? 0) - (completion.usage?.prompt_tokens_details?.cached_tokens ?? 0),
         outputTokens: completion.usage?.completion_tokens ?? 0,
