@@ -1,0 +1,38 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Tones ---------- */
+
+.accepted {
+  background: var(--accepted-bg);
+  color: var(--accepted);
+}
+
+.rejected {
+  background: var(--rejected-bg);
+  color: var(--rejected);
+}
+
+.pending {
+  background: var(--pending-bg);
+  color: var(--pending);
+}
+
+.suspended {
+  background: var(--suspended-bg);
+  color: var(--suspended);
+}
+
+.neutral {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}

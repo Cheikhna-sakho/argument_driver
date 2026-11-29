@@ -1,0 +1,93 @@
+.registry {
+  composes: card from '../../../../styles/shared.module.css';
+  padding: 1rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.5rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Premises given as the reason of a rejection, under the rejected premise */
+.children {
+  composes: list;
+  margin-left: 1.2rem;
+}
+
+/* ---------- One premise ---------- */
+
+.premise {
+  margin: 0.5rem 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+/* Created or modified during the last turn */
+.changedPremise {
+  composes: premise;
+  background: var(--changed);
+  border-color: var(--changed-border);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.8rem;
+}
+
+.label {
+  composes: premiseLabel from '../../../../styles/shared.module.css';
+}
+
+.role {
+  color: var(--muted);
+}
+
+.tag {
+  composes: tag from '../../../../styles/shared.module.css';
+}
+
+/* Composed from the shared file directly: a class that itself composes from another file
+   is not carried over by a local `composes` */
+.issueTag {
+  composes: tag from '../../../../styles/shared.module.css';
+  background: var(--rejected-bg);
+  color: var(--rejected);
+}
+
+.text {
+  margin: 0.4rem 0 0;
+}
+
+.note {
+  margin: 0.3rem 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.blockedNote {
+  composes: note;
+  color: var(--error);
+}

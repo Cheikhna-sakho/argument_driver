@@ -1,0 +1,11 @@
+.page {
+  composes: page from '../../styles/shared.module.css';
+}
+
+.loading {
+  composes: page muted from '../../styles/shared.module.css';
+}
+
+.error {
+  composes: error from '../../styles/shared.module.css';
+}

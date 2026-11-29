@@ -1,0 +1,24 @@
+.counters {
+  composes: card from '../../../../styles/shared.module.css';
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.value {
+  display: block;
+  font-size: 1.8rem;
+}
+
+.label {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 900px) {
+  .counters {
+    grid-template-columns: 1fr;
+  }
+}

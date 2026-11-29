@@ -1,0 +1,65 @@
+.page {
+  composes: page from '../../styles/shared.module.css';
+  max-width: 1400px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.eyebrow {
+  composes: eyebrow from '../../styles/shared.module.css';
+}
+
+.title {
+  margin: 0.25rem 0 1.25rem;
+  font-size: 1.8rem;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* ---------- Side column: registry and link to the report ---------- */
+
+.side {
+  position: sticky;
+  top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+}
+
+.reportLink {
+  font-weight: 600;
+  padding: 0 0.25rem;
+}
+
+@media (max-width: 900px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+
+  .header {
+    flex-direction: column;
+  }
+
+  .side {
+    position: static;
+    max-height: none;
+  }
+}

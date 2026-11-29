@@ -1,0 +1,83 @@
+/* Classes reused by several components. A component module takes them with
+   `composes: card from '…/styles/shared.module.css'`, so the JSX only reads its own `styles`. */
+
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.error {
+  color: var(--error);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-family: ui-monospace, monospace;
+}
+
+.lead {
+  max-width: 44rem;
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Short label of a premise: s3, p1… */
+.premiseLabel {
+  font-family: ui-monospace, monospace;
+  color: var(--muted);
+}
+
+/* ---------- Buttons ---------- */
+
+/* On a <button>: the primary look is the element default (globals.css) */
+.secondaryButton {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+  font-weight: 500;
+}
+
+/* A link that looks like a button */
+.linkButton {
+  display: inline-block;
+  padding: 0.7rem 1.1rem;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.secondaryLinkButton {
+  composes: linkButton;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}

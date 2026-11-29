@@ -1,0 +1,78 @@
+.page {
+  composes: page from '../../styles/shared.module.css';
+}
+
+.breadcrumb {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.title {
+  margin: 0.4rem 0 0.75rem;
+  font-size: 1.9rem;
+}
+
+.lead {
+  composes: lead from '../../styles/shared.module.css';
+}
+
+.provisional {
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  background: var(--pending-bg);
+  color: var(--pending);
+  font-weight: 600;
+}
+
+/* ---------- Sections ---------- */
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  margin-bottom: 1.25rem;
+}
+
+.section {
+  composes: card from '../../styles/shared.module.css';
+  padding: 1.25rem 1.5rem;
+}
+
+.sectionTitle {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+}
+
+.empty {
+  composes: muted from '../../styles/shared.module.css';
+}
+
+.note {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+/* ---------- Actions ---------- */
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.primaryAction {
+  composes: linkButton from '../../styles/shared.module.css';
+}
+
+.secondaryAction {
+  composes: secondaryLinkButton from '../../styles/shared.module.css';
+}
+
+@media (max-width: 900px) {
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}

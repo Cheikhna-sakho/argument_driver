@@ -1,0 +1,14 @@
+.details {
+  margin-top: 2rem;
+  color: var(--muted);
+}
+
+.form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.input {
+  flex: 1;
+}

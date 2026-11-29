@@ -1,0 +1,56 @@
+.message {
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  max-width: 75%;
+}
+
+/* Paragraphs of the message, whoever renders them (MessageText) */
+.message p {
+  margin: 0.4rem 0 0;
+  white-space: pre-wrap;
+}
+
+.userMessage {
+  composes: message;
+  align-self: flex-end;
+  background: var(--user-bg);
+}
+
+.message .author {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.linkTag {
+  composes: tag from '../../../../styles/shared.module.css';
+  margin-top: 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-weight: 500;
+}
+
+.thinking {
+  composes: muted from '../../../../styles/shared.module.css';
+  font-style: italic;
+}
+
+.contradiction {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--rejected);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.contradictionText {
+  margin: 0.25rem 0 0;
+}
+
+@media (max-width: 900px) {
+  .message {
+    max-width: 100%;
+  }
+}

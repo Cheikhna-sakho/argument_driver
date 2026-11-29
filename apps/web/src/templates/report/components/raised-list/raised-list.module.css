@@ -1,0 +1,49 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.text {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+}
+
+/* ---------- Badge, by tone ---------- */
+
+.badge {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ok {
+  composes: badge;
+  background: var(--accepted-bg);
+  color: var(--accepted);
+}
+
+.warn {
+  composes: badge;
+  background: var(--pending-bg);
+  color: var(--pending);
+}
+
+.info {
+  composes: badge;
+  background: var(--surface-2);
+  color: var(--muted);
+}

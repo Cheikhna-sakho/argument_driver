@@ -1,0 +1,106 @@
+/* Truly global CSS only: design tokens, reset and element defaults.
+   Everything else is a CSS module next to its component; classes reused by several
+   components are in styles/shared.module.css. */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #f3f4f6;
+  --text: #1c2321;
+  --muted: #5f6b68;
+  --border: #e2e5e9;
+  --primary: #0f6b5e;
+  --primary-soft: #dcefeb;
+  --user-bg: #e8f2ef;
+  --changed: #fffaeb;
+  --changed-border: #f2e3b3;
+  --error: #b42318;
+  --accepted: #0f6b5e;
+  --accepted-bg: #dcefeb;
+  --rejected: #b42318;
+  --rejected-bg: #fde8e6;
+  --pending: #8a5a00;
+  --pending-bg: #fdf1d6;
+  --suspended: #5b3fb5;
+  --suspended-bg: #ece7fb;
+  --radius: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161a19;
+    --surface: #1f2423;
+    --surface-2: #272d2b;
+    --text: #eef2f1;
+    --muted: #a3aeab;
+    --border: #343b39;
+    --primary: #4fc2ad;
+    --primary-soft: #1f3a35;
+    --user-bg: #22332f;
+    --changed: #3a3116;
+    --changed-border: #5c4c1f;
+    --error: #f87171;
+    --accepted: #6dd3bf;
+    --accepted-bg: #1f3a35;
+    --rejected: #f6a29a;
+    --rejected-bg: #43221f;
+    --pending: #f2c46b;
+    --pending-bg: #3f3317;
+    --suspended: #b7a5f2;
+    --suspended-bg: #2e2747;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--primary);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin: 2.5rem 0 1rem;
+}
+
+button {
+  padding: 0.65rem 1.1rem;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+}
