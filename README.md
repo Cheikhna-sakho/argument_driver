@@ -1,5 +1,11 @@
 # Moteur d'arguments
 
+**Il ne te dit pas quoi penser : il te montre où ton raisonnement tient, et où il se contredit.**
+
+![Maquette de l'interface : la conversation avec l'examinateur et le registre des prémisses](docs/ui/conversation.png)
+
+*Maquette de l'interface*
+
 Un examinateur socratique qui ne prend pas parti. La personne débat avec une IA agnostique : elle
 ne défend aucun camp et juge seulement si les prémisses et le raisonnement tiennent ensemble.
 Premier module : « Dieu existe-t-il ? ».
