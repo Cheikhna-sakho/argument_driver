@@ -1,6 +1,60 @@
 # Feuille de route
 
-Notes pour les versions suivantes. Rien de ce qui est décrit ici n'est encore implémenté.
+Rien de ce qui est décrit ici n'est encore fait. L'état actuel est dans la section « État » du
+[README](README.md).
+
+## Étapes restantes, dans l'ordre
+
+Chaque étape attend la précédente. Les étapes 1 et 2 font des appels payants : elles ne sont
+lancées que sur décision explicite (budget).
+
+### 1. Vérifier le cache de prompt
+
+Le cache est configuré et testé sans réseau, mais aucun appel réel ne l'a encore montré à
+l'œuvre.
+
+- Un run court, une répétition, un ou deux cas de plusieurs tours (par exemple
+  `pnpm eval --case suspension-theist,suspension-atheist --label cache-check`).
+- Attendu : des tokens lus en cache dès le deuxième tour d'une conversation, dans le `TurnLog`
+  et dans le coût affiché en fin de run.
+- Si rien n'est lu en cache : corriger avant la référence v6, sinon elle coûtera environ le
+  double (estimation du README).
+- Recalculer le coût estimé de la référence v6 à partir du coût par tour mesuré, et le mettre à
+  jour dans le README.
+
+### 2. Référence v6
+
+- `pnpm eval --label baseline-v6 --reps 3 --fail-fast` : les 24 cas gelés, 3 répétitions, sur un
+  crédit suffisant pour tout le run (le run du 2026-11-28 s'est arrêté faute de crédit).
+- Résultats par camp, en passages, avec leurs intervalles de Wilson, sur des cas en miroir par
+  leur structure ; consigner l'analyse dans `DECISIONS.md` et dans le tableau des références de
+  `evals/README.md` ; remplacer les résultats v3 du README.
+- Points à surveiller, observés sur le run interrompu (trop peu de passages pour conclure) :
+  `coherence-cycle-implicit` et les cercles « inférés » (`coherence-cycle-inferred-*`).
+- Ensuite seulement : dégeler les cas et ajouter la série suivante (concession, détournement :
+  voir `evals/README.md`).
+
+### 3. Déploiement Azure
+
+Rien n'existe encore pour le déploiement : pas d'image Docker de l'API ni du front, le
+`docker-compose.yml` ne lance que Postgres.
+
+- Un `Dockerfile` et un `.dockerignore` par app (`apps/api`, `apps/web`), construits depuis la
+  racine du monorepo (ils ont besoin de `packages/shared`, et l'API des dossiers `prompts/`,
+  `lexicon/` et `modules/`), et un `docker-compose.yml` qui lance les trois services en local.
+- Une base PostgreSQL managée, les migrations appliquées au déploiement
+  (`prisma migrate deploy`).
+- Les secrets (clé du modèle, `DATABASE_URL`) dans la configuration du service, jamais dans
+  l'image. `NEXT_PUBLIC_API_URL` est fixée au build du front ; `WEB_ORIGIN` de l'API doit
+  correspondre à l'adresse publique du front (CORS).
+- Choix du fournisseur de modèle en production (`LLM_PROVIDER` : Anthropic ou Azure OpenAI). Un
+  changement de fournisseur ou de modèle est un changement de système : il demande sa propre
+  référence d'evals avant d'être présenté comme équivalent.
+
+### 4. V2
+
+Les sections ci-dessous, dans cet ordre : argument par parité, analyse plus fine de la langue,
+module « Le libre arbitre existe-t-il ? », module contraire.
 
 ## V2 — Argument par parité
 
